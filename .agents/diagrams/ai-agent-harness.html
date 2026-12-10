@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en" data-register="paper">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The model asks, the harness decides</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&amp;family=Atkinson+Hyperlegible+Next:wght@400;600&amp;family=Atkinson+Hyperlegible+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style data-ve-kit>
+/* visual-explainer kit. The renderer inlines this file at <link rel="stylesheet" data-ve-kit>.
+   Tokens sit in :where(), so a page's own :root rules (topic motif, a named palette) always win.
+   A page picks its register with <html data-register="instrument|blueprint|paper|editorial">; Instrument is the default. */
+
+/* scale, shared by every register */
+:where(:root) {
+  color-scheme: light dark;
+  --t-label: .75rem; --t-small: .875rem; --t-body: 1rem; --t-lead: 1.25rem; --t-h2: 1.625rem; --t-h1: clamp(2.25rem, 5.5vw, 4rem);
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+  --r-1: 4px; --r-2: 10px;
+  --ease: cubic-bezier(.16,1,.3,1); --fast: 150ms; --med: 300ms; --slow: 500ms;
+}
+
+/* Instrument (default): Geist, near-black and amber; dark first */
+:where(:root) {
+  --bg: #0b0d0c; --surface: #121614; --border: #1f2522; --border-bright: #5e6662;
+  --text: #e6ebe8; --text-dim: #919d97; --accent: #f2a93b; --accent-dim: rgba(242,169,59,.14);
+  --ok: #6fcf97; --warn: #e8c547; --risk: #ef6f5c; --info: #6cb6e0;
+  --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  --font-body: 'Geist', 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: var(--font-body); --display-weight: 600;
+  --stage: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 13%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root) {
+    --bg: #f4f5f3; --surface: #ffffff; --border: #dfe3e0; --border-bright: #888e8b;
+    --text: #121614; --text-dim: #545e59; --accent: #955700; --accent-dim: rgba(149,87,0,.12);
+    --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890;
+    --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  }
+}
+
+/* Blueprint: IBM Plex, blue-black, a 24px line grid on the stage, r-1 everywhere; dark first */
+:where(:root[data-register="blueprint"]) {
+  --bg: #0d1520; --surface: #132031; --border: #22324a; --border-bright: #596b87;
+  --text: #e3ecf5; --text-dim: #92a6bb; --accent: #ffb547; --accent-dim: rgba(255,181,71,.14);
+  --ok: #6fd3a0; --warn: #e8d36a; --risk: #ff7b6b; --info: #7cc0f0;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --r-2: 4px;
+  --stage: linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root[data-register="blueprint"]) {
+    --bg: #f2f6fa; --surface: #ffffff; --border: #d6e0ea; --border-bright: #818f9e;
+    --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12);
+    --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99;
+  }
+}
+
+/* Paper: Newsreader headings over Atkinson Hyperlegible, ink blue; light first */
+:where(:root[data-register="paper"]) {
+  --bg: #f7f7f4; --surface: #ffffff; --border: #e3e3dc; --border-bright: #8e8e8a;
+  --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --accent-dim: rgba(44,76,208,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, serif; --display-weight: 500;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="paper"]) {
+    --bg: #111316; --surface: #181b1f; --border: #262a30; --border-bright: #62676c;
+    --text: #e8e8e3; --text-dim: #9ba1a9; --accent: #93a6ff; --accent-dim: rgba(147,166,255,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f0806b; --info: #6fb8dc;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* Editorial: Instrument Serif display over Instrument Sans; light first */
+:where(:root[data-register="editorial"]) {
+  --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+  --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', Georgia, serif; --display-weight: 400;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="editorial"]) {
+    --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+    --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f57fa2; --info: #7cb8e8;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* base */
+html { font-size: 17px; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 var(--t-body)/1.6 var(--font-body); text-wrap: pretty; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-dim); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 64rem; margin: 0 auto; padding: var(--s-8) var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+section, figure, header { min-width: 0; }
+header { display: grid; gap: var(--s-4); }
+header + figure { margin-top: calc(var(--s-6) - var(--s-8)); }
+/* text-box trims to cap height and baseline, so gaps are measured from the letters, not the line box */
+h1, h2, .kpi .val { text-box: trim-both cap alphabetic; }
+h1 { font-size: var(--t-h1); line-height: 1.05; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.035em; text-wrap: balance; max-width: 16ch; margin-bottom: var(--s-2); }
+h1 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+h2 { font-size: var(--t-h2); line-height: 1.2; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.015em; text-wrap: balance; }
+/* section opener: hairline, mono label in columns 1–3, h2 in 4–12, on one baseline */
+.sec-head { display: grid; gap: var(--s-3) var(--s-5); align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--s-5); margin-bottom: var(--s-6); }
+@media (min-width: 52rem) { .sec-head { grid-template-columns: 3fr 9fr; } }
+/* the other opener, a bare label above the h2, gets the same gaps, so the h2 never sits on the figure below */
+section > .ve-label:has(+ h2) { margin-bottom: var(--s-3); }
+section > h2 { margin-bottom: var(--s-6); }
+h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 600; }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.eyebrow::before { content: ''; width: 1.25rem; height: 2px; background: currentColor; }
+.ve-label { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--text); }
+.lead { font-size: var(--t-lead); line-height: 1.5; color: var(--text-dim); max-width: 44ch; }
+.lead b { color: var(--text); font-weight: 600; }
+.meta { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.unit { font-size: .5em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
+code { font: .875em var(--font-mono); font-variant-ligatures: none; }
+/* prose by element, at zero specificity so a page's own rules win: the measure on a section's own text (a card or a table sets
+   its own), code blocks, bare lists, and the gaps between a section's blocks (text to text closer than a block, the line after
+   an h3 closest). The opener keeps its own gaps, so h2 gets none. */
+:where(main, section:not(.sources)) > :where(p, ul, ol) { max-width: 65ch; }
+:where(pre) { font: 500 var(--t-small)/1.55 var(--font-mono); font-variant-ligatures: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; }
+:where(pre) code { font: inherit; }
+:where(main :is(ul, ol):not([class])) { padding-left: 1.25rem; display: grid; gap: var(--s-2); }
+:where(section:not(.sources) > * + :not(h2)) { margin-top: var(--s-5); }
+:where(section:not(.sources) > :is(p, ul, ol) + :is(p, ul, ol)) { margin-top: var(--s-3); }
+:where(section:not(.sources) > h3 + *) { margin-top: var(--s-2); }
+
+/* section nav for 4+ sections: a sticky bar before <main>, aligned to its column; the links alone scroll sideways on a phone, and
+   kit.js marks the section in view */
+.ve-toc { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s-4); padding: 0 max(var(--s-5), (100% - 64rem) / 2 + var(--s-5)); background: var(--bg); border-bottom: 1px solid var(--border); }
+.ve-toc > div { display: flex; flex: 1; gap: var(--s-1); min-width: 0; padding: var(--s-2) 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.ve-toc > div::-webkit-scrollbar { display: none; }
+.ve-toc a { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); text-decoration: none; padding: var(--s-2); border-radius: var(--r-1); white-space: nowrap; }
+.ve-toc a:hover { color: var(--text); }
+.ve-toc a[aria-current] { color: var(--text); background: var(--accent-dim); }
+.ve-toc .pos { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where(body:has(> .ve-toc) main > *, body:has(> .ve-toc) main [id]) { scroll-margin-top: 4rem; }
+/* a.sub links an h3 subsection: the top bar leaves it out (its section is marked instead); data-layout="side" turns the bar into a
+   left column on a wide screen, where subsections show indented */
+.ve-toc a.sub { display: none; }
+@media screen and (min-width: 72rem) {
+  body:has(> .ve-toc[data-layout="side"]) main { margin-left: max(16rem, (100% - 64rem) / 2); max-width: min(64rem, 100% - 16rem); }
+  .ve-toc[data-layout="side"] { position: fixed; inset: 0 auto 0 0; width: 14rem; flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-8) var(--s-4); border-bottom: 0; overflow-y: auto; }
+  .ve-toc[data-layout="side"] > div { flex: none; flex-direction: column; gap: 0; padding: 0; overflow: visible; mask-image: none; }
+  .ve-toc[data-layout="side"] a { padding: var(--s-1) var(--s-2); white-space: normal; }
+  .ve-toc[data-layout="side"] a.sub { display: block; padding-left: calc(var(--s-2) + 1.2em); }
+  .ve-toc[data-layout="side"] .pos { order: -1; padding: 0 var(--s-2); }
+}
+
+/* figure: the stage is a faint dot grid, so nodes read as objects placed on it */
+.frame { background: var(--stage), var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); overflow-x: auto; }
+figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(--s-3); max-width: 65ch; }
+.fig-n { font: 600 var(--t-label) var(--font-mono); color: var(--text); margin-right: var(--s-2); }
+
+/* diagram kit (references/diagrams.md) */
+/* min-width keeps 14-unit labels >= 12px as rendered; narrow screens scroll the frame instead. kit/render.mjs sets --ve-min for a viewBox wider than 816. */
+.ve-svg { width: 100%; min-width: var(--ve-min, 700px); height: auto; display: block; font: 500 17px var(--font-body); }
+.ve-n .sh { fill: url(#ve-node); stroke: var(--border-bright); stroke-width: 1.5; filter: drop-shadow(0 6px 14px var(--lift)); transition: stroke var(--fast) var(--ease), opacity var(--med) var(--ease); }
+.ve-n .lid { fill: var(--node-top); }
+.ve-n.is-key .sh { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) var(--halo), transparent)); }
+.ve-n text { fill: var(--text); text-anchor: middle; dominant-baseline: central; font-weight: 600; }
+.ve-n .sub { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-n .gl { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linejoin: round; }
+.ve-n .ve-kind { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.ve-n.is-key .gl { stroke: var(--accent); }
+.ve-e { fill: none; stroke: var(--text-dim); stroke-width: 1.75; marker-end: url(#ve-ah); }
+.ve-e.is-hot { stroke: var(--accent); stroke-width: 2.75; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.ve-e.is-async { stroke-dasharray: 6 5; }
+.ve-el { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.ve-el.l { text-anchor: end; } .ve-el.r { text-anchor: start; }
+/* a dashed boundary around a group, with a mono tag in its corner */
+.ve-bnd { fill: none; stroke: var(--border-bright); stroke-width: 1; stroke-dasharray: 6 5; }
+.ve-bnd-t { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+/* a plain mono label on a drawing (a note, a count); .key and .risk color it */
+.ve-tag { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-tag.key { fill: var(--accent); } .ve-tag.risk { fill: var(--risk); }
+/* a slot in a queue or worker pool; .is-on fills it (.on is the stepper's) */
+.ve-slot { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.25; }
+.ve-slot.is-on { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 1.75; }
+/* chart axes and ticks, and their labels */
+.ve-axis { fill: none; stroke: var(--border-bright); stroke-width: 1; }
+.ve-axis-t { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* <ve-flow> on a page: its labels stay at 12 px or more, and a small drawing grows no more than 1.3× (kit/flow.mjs sets both) */
+.ve-svg.ve-flow { min-width: var(--min); max-width: var(--max); }
+/* flags on <ve-flow> parts: new, gone (an arrow also gets ✕) */
+.ve-n.is-new .sh { stroke: var(--ok); stroke-dasharray: 6 4; }
+.ve-n.is-gone .sh { stroke: var(--risk); stroke-dasharray: 3 4; opacity: .7; }
+.ve-n.is-gone text { text-decoration: line-through; }
+.ve-e.is-new { stroke: var(--ok); }
+.ve-e.is-gone { stroke: var(--risk); stroke-dasharray: 3 4; }
+/* a walked machine (references/machines.md): a state that can still reach a broken rule, the shortest way there, and the state
+   that breaks it; later rules win, so the breaking state stays red on the path */
+.ve-n.is-may-break .sh { stroke: var(--warn); } .ve-n.is-may-break:not(.is-key) .sh { fill: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+/* in a stepper the path lights only on its last step, the full picture; elsewhere it is always lit. :where() keeps the
+   condition from adding specificity, so .is-breaks below still wins and the breaking state stays red */
+.ve-n.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) .sh, .ve-e.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) { stroke: var(--accent); }
+.ve-n.is-breaks .sh, .ve-steps .ve-n.is-breaks.now > .sh { stroke: var(--risk); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ve-x { fill: var(--risk); font: 600 16px var(--font-mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+/* <ve-stack>: one bar split in proportion; labels under their segments */
+.ve-stack rect { fill: color-mix(in srgb, var(--text) 9%, var(--surface)); stroke: var(--border-bright); stroke-width: 1.5; }
+.ve-stack rect.hot { fill: var(--accent-dim); stroke: var(--accent); }
+.ve-stack text { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+
+/* numbered callouts and edge numbers (references/diagrams.md): .now fills the current one; .q keeps an edge number quiet until its step */
+.ve-co circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; }
+.ve-co text { fill: var(--accent); font: 600 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.ve-co.now circle { fill: var(--accent); } .ve-co.now text { fill: var(--surface); }
+.ve-co.q circle { stroke: var(--border-bright); } .ve-co.q text { fill: var(--text-dim); }
+.ve-co.q.now circle { fill: var(--accent); stroke: var(--accent); } .ve-co.q.now text { fill: var(--surface); }
+
+/* dimension lines (references/diagrams.md) */
+.ve-dim path { fill: none; stroke-width: 1; } .ve-dim .ext { stroke: var(--border-bright); } .ve-dim .ln { stroke: var(--text-dim); }
+.ve-dim text { fill: var(--text); font: 500 14px var(--font-mono); text-anchor: middle; }
+.ve-dim.is-key .ln { stroke: var(--accent); } .ve-dim.is-key text { fill: var(--accent); }
+
+/* flow dots: they travel under the nodes, so a dot enters a box and leaves from the far side */
+[data-flow] { fill: none; stroke: none; }
+.ve-dots circle { fill: var(--text); }
+.ve-dots .hit { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.ve-steps:not(.is-full) .ve-dots { display: none; }
+
+/* linked highlighting: same data-ref lights up together */
+/* Dim shapes, never text below 4.5:1: unlit labels drop to --text-dim instead of fading. */
+.ve-ref { text-decoration: underline dotted var(--text-dim) 1px; text-underline-offset: .22em; border-radius: var(--r-1); transition: background var(--fast) var(--ease); }
+.ve-ref.is-lit { background: var(--accent-dim); text-decoration-color: var(--accent); }
+svg [data-ref] { transition: opacity var(--med) var(--ease); }
+svg.has-lit path[data-ref]:not(.is-lit), svg.has-lit g[data-ref]:not(.is-lit) .sh { opacity: .25; }
+svg.has-lit g[data-ref]:not(.is-lit) text, svg.has-lit text[data-ref]:not(.is-lit) { fill: var(--text-dim); }
+.ve-n.is-lit .sh { stroke: var(--accent); }
+.ve-e.is-lit { stroke: var(--accent); }
+.ve-el.is-lit { fill: var(--text); }
+.case.is-lit { border-color: var(--accent); }
+
+/* stepper / scene player */
+/* Future steps: shapes stay as a faint outline; their labels are hidden, not faded to an unreadable gray. */
+.ve-steps [data-s] { transition: opacity var(--slow) var(--ease), stroke-dashoffset var(--slow) var(--ease); }
+.ve-steps [data-s]:not(.on) { opacity: .15; }
+.ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 0; }
+.ve-steps path[pathLength][data-s] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ve-steps path[pathLength][data-s].on { stroke-dashoffset: 0; }
+.ve-steps .ve-n.now > .sh { stroke: var(--accent); }
+/* replay: the edges that fired light until the full picture, and each token runs its path once, after --d; edges and nodes still show the step without tokens */
+.ve-steps:not(.is-full) .ve-e.now { stroke: var(--accent); stroke-width: 2.75; }
+.ve-tok { fill: var(--accent); visibility: hidden; }
+.ve-steps:not(.is-still) .ve-tok.now { visibility: visible; animation: ve-run var(--dur, 900ms) ease-in-out var(--d, 0ms) both; }
+@keyframes ve-run { from { offset-distance: 0%; opacity: 0; } 10%, 75% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* a part that comes and goes (a queued job, a busy slot): shown only on the steps its data-s lists, arriving after --d */
+.ve-steps .ve-at { transition: opacity var(--med) var(--ease); }
+.ve-steps .ve-at:not(.now) { opacity: 0; }
+.ve-steps .ve-at.now { transition-delay: var(--d, 0ms); }
+/* a changing value: one text per step at one spot; the latest step's shows, swapped without a crossfade */
+/* zero-specificity parent, so a value inside a node, a dimension, or a stack keeps that part's own fill and font */
+:where(.ve-vals) text { fill: var(--text-dim); } :where(.ve-vals) .sub { font: 500 14px var(--font-mono); }
+.ve-steps .ve-vals text { transition: none; }
+.ve-vals text.on:has(~ text.on) { opacity: 0; }
+.ve-player { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.ve-cap { grid-column: 1 / -1; list-style: none; padding: 0; min-height: 3.2em; }
+.ve-cap li::before { content: attr(data-n); font: 600 var(--t-label) var(--font-mono); color: var(--accent); margin-right: var(--s-3); font-variant-numeric: tabular-nums; }
+.ve-player input { accent-color: var(--accent); min-width: 0; }
+button { font: 500 var(--t-small) var(--font-mono); color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); cursor: pointer; transition: border-color var(--fast) var(--ease); }
+button:hover, button:focus-visible { border-color: var(--accent); }
+
+/* KPI strip: one frame, cells split by hairlines, each number with its picture. Flex, so a wrapped last row stretches instead of leaving an empty gray cell. */
+.kpis { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
+.kpi { flex: 1 1 14rem; background: var(--surface); padding: var(--s-5); display: grid; grid-template-rows: auto auto 1fr; gap: var(--s-3); min-width: 0; }
+.kpi .val { font: 600 2.75rem/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.ve-waffle { align-self: end; width: 11rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-waffle text { fill: var(--text-dim); dominant-baseline: central; }
+.ann { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.ve-bars { align-self: end; width: 100%; max-width: 16rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-bars text { fill: var(--text-dim); dominant-baseline: central; }
+.ve-bars rect { fill: var(--border-bright); transform-box: fill-box; transform-origin: left; transition: transform 900ms var(--ease) 150ms; }
+.ve-bars .hot { fill: var(--accent); }
+.ve-bars .hot + text { fill: var(--text); }
+
+/* small multiples: one mini diagram per case; the changed part takes the case's status color */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: var(--s-4); }
+.case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; transition: border-color var(--fast) var(--ease); }
+.case[data-st=ok] { --st: var(--ok); } .case[data-st=warn] { --st: var(--warn); } .case[data-st=risk] { --st: var(--risk); }
+.ve-mini { width: 100%; height: auto; font: 600 15px var(--font-body); }
+.ve-mini .ve-n .sh { filter: none; }
+/* a .cases column is never under 14.5rem, so a mini is ≥ 211 px and 14 units render ≥ 12.3 px */
+.ve-mini .ve-n .sub { font-size: 14px; }
+.ve-mini .is-st.ve-e { stroke: var(--st); stroke-width: 2.75; }
+.ve-mini .is-st .sh { stroke: var(--st); stroke-width: 2; }
+.ve-mini .is-st .sub { fill: var(--st); }
+.ve-mini .is-off { stroke-dasharray: 5 4; }
+.ve-mini .ve-e.is-off { opacity: .35; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); padding: 2px var(--s-2); border: 1px solid currentColor; border-radius: var(--r-1); white-space: nowrap; justify-self: start; }
+.chip::before { content: ''; width: .5rem; height: .5rem; background: currentColor; }
+.chip.ok { color: var(--ok); } .chip.ok::before { border-radius: 50%; }
+.chip.warn { color: var(--warn); } .chip.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.chip.risk { color: var(--risk); }
+
+/* a table: a scroll frame, the header in the label style, row rules only; .num cells are right-aligned numbers */
+.ve-table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.ve-table table { border-collapse: collapse; width: 100%; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.ve-table th, .ve-table td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.ve-table thead th { background: var(--surface); font: 600 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.ve-table tbody th { font-weight: 600; }
+.ve-table tbody tr:last-child > * { border-bottom: 0; }
+.ve-table .num { text-align: right; font-family: var(--font-mono); }
+.ve-table td small { display: block; color: var(--text-dim); font-size: var(--t-small); }
+
+details { border-top: 1px solid var(--border); padding-top: var(--s-4); color: var(--text-dim); font-size: var(--t-body); }
+summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bottom: var(--s-2); }
+/* sources stay visible: readers check them without hunting for a toggle */
+.sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+
+/* entrance: blocks rise in once; bars grow as their block arrives (JS adds .js-motion only when motion is allowed) */
+.js-motion main > * { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js-motion main > :not(.in) { opacity: 0; transform: translateY(1rem); }
+.js-motion main > :not(.in) .ve-bars rect { transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ve-tok { display: none; } }
+
+@media print {
+  /* Print uses the register's light foregrounds on white, every step fully drawn, and no effects. */
+  :where(:root) { --bg: #fff; --surface: #fff; --border: #dfe3e0; --border-bright: #888e8b; --text: #121614; --text-dim: #545e59; --accent: #955700; --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890; --node-top: #fff; }
+  :where(:root[data-register="blueprint"]) { --border: #d6e0ea; --border-bright: #818f9e; --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --warn: #776300; --info: #145f99; }
+  :where(:root[data-register="paper"]) { --border: #e3e3dc; --border-bright: #8e8e8a; --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94; }
+  :where(:root[data-register="editorial"]) { --border: #e2e0da; --border-bright: #8c8a85; --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94; }
+  .ve-player button, .ve-player input, .ve-dots { display: none; }
+  .ve-toc { display: none; }
+  .frame { overflow: visible; background: #fff; } .ve-svg, .ve-svg.ve-flow { min-width: 0; }
+  .frame, .case, .kpi { break-inside: avoid; } h2 { break-after: avoid; }
+  svg * { filter: none !important; }
+  .js-motion main > * { opacity: 1 !important; transform: none !important; }
+  .js-motion .ve-bars rect { transform: none !important; }
+  .ve-steps [data-s]:not(.on), .ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 1; }
+  .ve-steps .ve-at:not(.now) { opacity: 0; }
+  .ve-steps path[pathLength][data-s] { stroke-dashoffset: 0; }
+  .ve-tok, .ve-vals text:not(:last-child) { display: none; }
+}
+/* <ve-ask> on a kit page (inlined only when the page has one; plans have their own in plan/plan.css) */
+.ask { border: 1px solid var(--border-bright); border-radius: var(--r-1); background: var(--surface); padding: var(--s-4) var(--s-5) var(--s-5); display: grid; gap: var(--s-3); min-width: 0; max-width: 46rem; margin: var(--s-4) 0; }
+.ask legend { float: left; width: 100%; padding: 0; font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.ask legend b { color: var(--text); font-weight: 600; }
+.ask-q { font-weight: 600; font-size: var(--t-lead); line-height: 1.35; }
+.ask-opts { display: grid; gap: var(--s-2); }
+.ask.row .ask-opts { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-4); border: 1px solid var(--border); border-radius: var(--r-1); background: var(--bg); cursor: pointer; }
+.opt:hover { border-color: var(--border-bright); }
+.opt:has(input:checked) { border-color: var(--text); background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
+.opt input { margin-top: .3em; accent-color: var(--accent); width: 1rem; height: 1rem; }
+.opt-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); min-width: 0; }
+.opt-label { font-weight: 500; }
+.sug { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.opt small { flex-basis: 100%; display: block; color: var(--text-dim); font-size: var(--t-small); }
+@media print { .ask { break-inside: avoid; } }
+</style>
+<style>
+  .life { stroke: var(--border-bright); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .case .ve-mini .is-off { opacity: 0.35; }
+  .ve-toc > div { overflow-x: auto; scrollbar-width: none; padding-right: 3rem; -webkit-mask-image: none; mask-image: none; }
+  .ve-toc > div a { flex: 0 0 auto; }
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--s-6); margin: var(--s-6) 0 var(--s-7); }
+  .part { border-top: 1.5px solid var(--border-bright); padding-top: var(--s-3); }
+  .part-no { margin: 0; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .part h3 { margin: var(--s-2) 0; }
+  .part p { margin: 0 0 var(--s-2); color: var(--text-secondary); }
+  .part .file { margin: 0; color: var(--text-dim); display: grid; gap: 2px; justify-items: start; }
+  .part .file code { font-size: inherit; }
+  .pieces { display: grid; gap: var(--s-5); margin: var(--s-5) 0 0; }
+  .piece { border-top: 1px solid var(--border); padding-top: var(--s-3); }
+  .piece h3 { margin: 0 0 var(--s-2); }
+  .piece p { margin: 0 0 var(--s-2); color: var(--text-secondary); }
+  .piece pre { margin: var(--s-2) 0 0; }
+  details summary { cursor: pointer; color: var(--text-dim); }
+  details pre { margin: var(--s-2) 0 0; }
+  .part details pre { font-size: var(--t-small); }
+  .part:has(details[open]) { grid-column: 1 / -1; }
+  .pieces, .piece, .part { min-width: 0; }
+  .piece pre, .part details pre { max-width: 100%; }
+  @media (max-width: 640px) {
+    .ve-toc > div a { padding-inline: var(--s-2); }
+  }
+  .rule { margin: var(--s-6) 0; padding: var(--s-4) var(--s-5); background: var(--surface); border-radius: var(--r-2); }
+  .rule p { margin: var(--s-2) 0 0; }
+  .rule p.ve-label { margin: 0; }
+  .need { margin: var(--s-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+  .need li { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ve-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    <linearGradient id="ve-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--node-top)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient>
+    <pattern id="ve-w-on" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" rx="1.5" style="fill:var(--accent)"/></pattern>
+    <pattern id="ve-w-off" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" style="fill:none;stroke:var(--text-dim)"/></pattern>
+  </defs>
+</svg>
+<nav class="ve-toc" aria-label="Sections">
+  <div>
+    <a href="#idea">Idea</a>
+    <a href="#loop">Loop</a>
+    <a href="#pieces">Pieces</a>
+    <a href="#fence">Fence</a>
+    <a href="#limits">Limits</a>
+    <a href="#course">Course</a>
+  </div>
+  <span class="pos"></span>
+</nav>
+<main>
+  <header>
+    <p class="eyebrow">How it works · and a course to teach it</p>
+    <h1>The model asks. The harness decides.</h1>
+    <p class="lead">Every AI agent is one small loop: the <span class="ve-ref" data-ref="model" tabindex="0">model</span> writes a request, and plain code — the <span class="ve-ref" data-ref="harness" tabindex="0">harness</span> — decides whether it may run.</p>
+    <p class="meta">AI-Agent-Harness · TypeScript, no runtime dependencies · <code>src/core</code> · 4 lectures, 4 test files</p>
+  </header>
+
+  <section id="idea">
+    <div class="sec-head"><p class="ve-label caps">The idea</p><h2>Nothing runs until your code says so</h2></div>
+    <p>A model writes text, and that text can contain a tool call: "read <code>notes.txt</code>". The call is only a request. The harness reads the name, checks the arguments, and then, and only then, runs real code. A model cannot open a file. A model cannot delete one. Only your tools do that, and your tools sit behind your checks.</p>
+    <p>So the word, in one line: <b>a harness is all the code around a model that turns a sentence into an action, and then takes the blame for it.</b> The model is a text function — messages in, <code>{ content, toolCalls }</code> out. It has no hands, no clock, no step counter and no brake. The harness has all four, and it owns them: it talks to the model, offers the menu, checks every request, runs what passes inside a fence, and stops the run when a limit is reached.</p>
+    <figure id="cast">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 900 400" role="img" aria-label="A person sends a prompt into the harness. The harness sends the chat and the tool menu to the model. The model sends back a tool call, which enters the harness and passes three checks: the registry, the validator, and the tool itself. The tool runs inside the workspace." style="--ve-min: 772px">
+          <path class="ve-e" d="M154 233 H266"/>
+          <text class="ve-el r" x="162" y="224">prompt</text>
+          <path class="ve-e" d="M410 150 V88"/>
+          <text class="ve-el l" x="402" y="118">chat + menu</text>
+          <path class="ve-e is-hot" d="M470 88 V150"/>
+          <text class="ve-el r" x="478" y="118">tool call</text>
+          <path class="ve-e" d="M592 306 H696"/>
+          <text class="ve-el r" x="614" y="298">runs it</text>
+
+          <rect class="ve-bnd" x="270" y="150" width="340" height="230" data-ref="harness"/>
+          <text class="ve-bnd-t" x="280" y="366">the harness · your code</text>
+
+          <g class="ve-n">
+            <rect class="sh" x="288" y="172" width="304" height="44"/>
+            <text x="440" y="199">① the registry: is it a real tool?</text>
+          </g>
+          <g class="ve-n">
+            <rect class="sh" x="288" y="228" width="304" height="44"/>
+            <text x="440" y="255">② the validator: good arguments?</text>
+          </g>
+          <g class="ve-n">
+            <rect class="sh" x="288" y="284" width="304" height="44"/>
+            <text x="440" y="311">③ the tool: runs the work</text>
+          </g>
+
+          <g class="ve-n" data-ref="you">
+            <rect class="sh" x="24" y="200" width="130" height="66"/>
+            <text x="89" y="228">You</text>
+            <text class="sub" x="89" y="246">a person</text>
+          </g>
+          <g class="ve-n is-key" data-ref="model">
+            <rect class="sh" x="340" y="16" width="200" height="64"/>
+            <text x="440" y="44">Model</text>
+            <text class="sub" x="440" y="62">it only proposes</text>
+          </g>
+          <g class="ve-n" data-ref="workspace">
+            <rect class="sh" x="700" y="284" width="170" height="60"/>
+            <text x="785" y="310">Workspace</text>
+            <text class="sub" x="785" y="328">one folder</text>
+          </g>
+
+          <text class="ve-tag" x="700" y="374">no file access</text>
+        </svg>
+      </div>
+      <figcaption><span class="fig-n">Fig. 1</span> The model writes the request; three checks in your code stand between that request and your files.</figcaption>
+    </figure>
+    <div class="ve-table">
+      <table>
+        <thead>
+          <tr><th>In one run</th><th>The model</th><th>The harness</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Writes a tool call</td><td><span class="chip ok">yes</span></td><td><span class="chip risk">no</span></td></tr>
+          <tr><td>Opens a file or runs a program</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Knows the clock, the steps, the budget</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Decides whether a request may run</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Stops the run</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Remembers only what you send again</td><td><span class="chip ok">yes</span></td><td><span class="chip risk">no</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For a child: the model is a person in a glass box who can only pass notes out. The harness is your hands, your eyes, the seatbelt and the brakes. The notes can say "open the cupboard", but the hands are yours: you choose the cupboard, you check the note, and you stop when the work is enough.</p>
+  </section>
+
+  <section id="loop">
+    <div class="sec-head"><p class="ve-label caps">The loop</p><h2>One loop runs every agent</h2></div>
+    <p>The harness sends the chat and the tool menu up. The <span class="ve-ref" data-ref="model" tabindex="0">model</span> sends back a request. The <span class="ve-ref" data-ref="registry" tabindex="0">registry</span> finds the tool, the <span class="ve-ref" data-ref="validator" tabindex="0">validator</span> checks the arguments, and the tool runs. The result goes back up. The loop stops when a reply carries no tool call.</p>
+    <figure class="ve-steps">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 840 460" role="img" aria-label="A sequence between the harness and the model. The harness sends the chat and the tool menu. The model answers with a tool call. The harness checks the name in the registry, checks the arguments in the validator, and runs the tool. The result goes back to the model. A reply with no tool call ends the run." style="--ve-min: 720px">
+          <line class="life" x1="250" y1="72" x2="250" y2="440"/>
+          <line class="life" x1="580" y1="72" x2="580" y2="440"/>
+
+          <path class="ve-e" data-s="1" d="M250 104 H574"/>
+          <text class="ve-tag" x="300" y="96" data-s="1">send chat + tool menu</text>
+
+          <path class="ve-e is-hot" data-s="2" d="M580 152 H256"/>
+          <text class="ve-tag" x="300" y="144" data-s="2">tool call</text>
+
+          <g class="ve-at" data-s="3">
+            <g class="ve-n" data-ref="registry">
+              <rect class="sh" x="250" y="176" width="220" height="44"/>
+              <text x="360" y="193">① registry</text>
+              <text class="sub" x="360" y="209">is the name real?</text>
+            </g>
+          </g>
+          <g class="ve-at" data-s="4">
+            <g class="ve-n" data-ref="validator">
+              <rect class="sh" x="250" y="228" width="220" height="44"/>
+              <text x="360" y="245">② validator</text>
+              <text class="sub" x="360" y="261">are the args right?</text>
+            </g>
+          </g>
+          <g class="ve-at" data-s="5">
+            <g class="ve-n" data-ref="tool">
+              <rect class="sh" x="250" y="280" width="220" height="44"/>
+              <text x="360" y="297">③ the tool</text>
+              <text class="sub" x="360" y="313">runs in the fence</text>
+            </g>
+          </g>
+
+          <path class="ve-e" data-s="5" d="M250 348 H574"/>
+          <text class="ve-tag" x="300" y="340" data-s="5">the result</text>
+
+          <path class="ve-e" data-s="6" d="M580 396 H256"/>
+          <text class="ve-tag" x="300" y="388" data-s="6">answer, no tool call</text>
+          <text class="ve-tag key" x="600" y="404" data-s="6">the run ends: completed</text>
+
+          <g class="ve-n" data-s="0">
+            <rect class="sh" x="150" y="16" width="200" height="56"/>
+            <text x="250" y="40">Harness</text>
+            <text class="sub" x="250" y="58">your code decides</text>
+          </g>
+          <g class="ve-n is-key" data-s="0" data-ref="model">
+            <rect class="sh" x="470" y="16" width="220" height="56"/>
+            <text x="580" y="40">Model</text>
+            <text class="sub" x="580" y="58">it only proposes</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ve-player">
+        <ol class="ve-cap">
+          <li data-n="1/6">The harness sends the chat and the menu of tools. <code>src/core/agent.ts:69</code></li>
+          <li data-n="2/6">The model answers with a tool call: a request, and nothing more. <code>src/core/types.ts:5</code></li>
+          <li data-n="3/6">The registry looks the name up. An unknown name stops here. <code>src/core/registry.ts:30</code></li>
+          <li data-n="4/6">The validator checks the arguments against the tool's schema. <code>src/core/validate.ts:15</code></li>
+          <li data-n="5/6">The tool runs inside the workspace, and its result goes back up. <code>src/tools/workspace.ts:114</code></li>
+          <li data-n="6/6">A reply with no tool call ends the loop: <code>completed</code>. <code>src/core/agent.ts:82</code></li>
+        </ol>
+        <button data-go="-1">Previous</button>
+        <button data-play>Play</button>
+        <button data-go="1">Next</button>
+      </div>
+      <figcaption><span class="fig-n">Fig. 2</span> Six steps: the model proposes, the harness checks twice, and a reply with no tool call ends the run.</figcaption>
+    </figure>
+    <details>
+      <summary>The loop itself, without the comments: <code>src/core/agent.ts:64</code></summary>
+      <pre><code>for (let step = 0; step &lt; maxSteps; step++) {
+  const response = await model.generate({ messages: [...messages], tools: definitions, signal });
+  const calls = response.toolCalls ?? [];
+  messages.push({ role: 'assistant', content: response.content,
+    ...(calls.length ? { toolCalls: calls } : {}) });
+  if (!calls.length) return { ...stop('completed', step + 1), answer: response.content };
+  if (calls.length > maxToolCalls - toolCalls) return stop('tool_limit', step + 1);
+  for (const call of calls) {
+    toolCalls++;
+    const tool = registry.get(call.name);
+    if (!tool) { messages.push({ role: 'tool', callId: call.id,
+      content: 'Unknown tool: ' + call.name, isError: true }); continue; }
+    const problems = validate(call.arguments, tool.parameters);
+    if (problems.length) { messages.push({ role: 'tool', callId: call.id,
+      content: 'Invalid arguments: ' + problems.join('; '), isError: true }); continue; }
+    try {
+      const result = await tool.execute(call.arguments, signal);
+      messages.push({ role: 'tool', callId: call.id,
+        content: JSON.stringify(result) ?? 'null', isError: false });
+    } catch (error) {
+      messages.push({ role: 'tool', callId: call.id,
+        content: String(error), isError: true });
+    }
+  }
+}
+return stop('step_limit', maxSteps);</code></pre>
+    </details>
+    <p>Four decisions in those lines are worth the class's time. A copy of the messages goes out, so the model cannot edit your history. No tool call means done, so the exit is the model's own silence. The whole batch is weighed first, so a run never stops with half its work done. A failed tool goes back as data, so the model reads the error and can try another way.</p>
+    <p>Run it, and the whole loop fits on one screen:</p>
+    <pre><code>user       "Add 2 and 3"
+assistant  [{"id":"call-1","name":"add","arguments":{"a":"2","b":3}}]
+tool       "Invalid arguments: $.a: expected number"
+assistant  [{"id":"call-2","name":"add","arguments":{"a":2,"b":3}}]
+tool       "5"
+assistant  "The result is 5."
+completed in 3 steps</code></pre>
+    <p>A failed check is a message, not a crash. The model reads it on its next turn and tries again. One bad argument does not end the run:</p>
+    <pre><code>tool → model   Unknown tool: read_files
+tool → model   Invalid arguments: $: required</code></pre>
+    <p>Names are checked once, at startup, so a bad menu fails before the first prompt. Arguments are checked on every call, because the model writes them every time.</p>
+  </section>
+
+  <section id="pieces">
+    <div class="sec-head"><p class="ve-label caps">The pieces</p><h2>Seven files hold every decision</h2></div>
+    <p>Five jobs, seven files, about 500 lines. Each file answers one question, and each answer is a check you can read. One rule keeps it small: <code>models/</code> and <code>tools/</code> import from <code>core/</code>, and <code>core/</code> imports nothing from them.</p>
+    <div class="pieces">
+      <article class="piece">
+        <h3><code>src/core/types.ts</code> · a request is not an action</h3>
+        <p>The contract every layer agrees on. The menu the model sees is a tool with <code>execute</code> removed, so the model is never sent the code it might call.</p>
+        <pre><code>export type ToolCall = { id: string; name: string; arguments: unknown };
+export interface ToolDefinition {
+  name: string; description: string; parameters: Record&lt;string, unknown&gt;;
+}
+export interface Tool extends ToolDefinition {
+  execute(argumentsValue: unknown, signal: AbortSignal): Promise&lt;unknown&gt;;
+}</code></pre>
+        <p>It refuses a tool call that carries code. A call carries data, and <code>unknown</code> data at that, until someone checks it.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/agent.ts</code> · one signal carries every stop</h3>
+        <p>The loop, and the three ways it ends. A stop button and the deadline take the same road into the model call and into every running tool.</p>
+        <pre><code>const controller = new AbortController();
+let timedOut = false;
+const timer = timeoutMs === undefined ? undefined : setTimeout(() =&gt; {
+  timedOut = true;
+  controller.abort(new Error('Agent deadline exceeded'));
+}, timeoutMs);
+const signal = controller.signal;</code></pre>
+        <p>It refuses a second kind of stop. There is one signal, so a tool cannot be cancelled one way while the model is cancelled another.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/registry.ts</code> · names fail at startup</h3>
+        <p>One place knows every tool. A bad name or a duplicate fails before the first prompt, not in the middle of a run.</p>
+        <pre><code>const NAME = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
+
+constructor(tools: readonly Tool[]) {
+  for (const tool of tools) {
+    if (!NAME.test(tool.name)) throw new Error(`Invalid tool name: ${tool.name}`);
+    if (this.tools.has(tool.name)) throw new Error(`Duplicate tool name: ${tool.name}`);
+    this.tools.set(tool.name, tool);
+  }
+}
+
+definitions(): ToolDefinition[] {
+  return [...this.tools.values()].map(
+    ({ name, description, parameters }) =&gt; ({ name, description, parameters }));
+}</code></pre>
+        <p>It refuses an invented name: the model gets <code>Unknown tool: read_files</code>, as a message it can read.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/validate.ts</code> · arguments are untrusted</h3>
+        <p>A deliberately small part of JSON Schema: type, properties, required, <code>additionalProperties: false</code>, items and enum. Every error carries a path, so the model knows what to fix.</p>
+        <pre><code>export function validate(value: unknown, schema: Schema, path = '$'): string[] {
+  const type = schema.type;
+  if (typeof type !== 'string') return [`${path}: schema must declare a type`];
+  if (!matchesType(value, type)) return [`${path}: expected ${type}`];
+  ...
+  for (const key of (schema.required ?? []) as string[]) {
+    if (!Object.hasOwn(obj, key)) errors.push(`${path}.${key}: required`);
+  }
+  ... else if (schema.additionalProperties === false) {
+    errors.push(`${path}.${key}: unexpected property`);
+  }</code></pre>
+        <p>It refuses a number written as text: <code>$.a: expected number</code>. The tool never runs, and the model repairs the call on its next turn.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/tools/workspace.ts</code> · the fence, checked twice</h3>
+        <p>Check 1 is on paper, with strings. Check 2 is on disk: every part of the path is <code>lstat</code>ed, so a shortcut anywhere refuses the call, and the open itself uses <code>O_NOFOLLOW</code>.</p>
+        <pre><code>private lexical(path: string): string {
+  if (!path || isAbsolute(path)) throw new Error('Expected a relative workspace path');
+  const full = resolve(this.root, path);
+  const rel = relative(this.root, full);
+  if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    throw new Error('Path is outside the workspace or is its root');
+  }
+  return full;
+}</code></pre>
+        <p>It refuses <code>../.env</code> and <code>link.txt</code>: two requests, two reasons, and neither reaches a file.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/tools/command.ts</code> · a menu, not a shell</h3>
+        <p>The names live in the schema as an <code>enum</code>, so the validator refuses any other name before a process exists. <code>shell: false</code> means no pipes, no <code>;</code>, no <code>&amp;&amp;</code>.</p>
+        <pre><code>parameters: {
+  type: 'object', additionalProperties: false, required: ['command'],
+  properties: { command: { type: 'string', enum: names } }
+},
+const child = spawn(preset.executable, [...preset.args], {
+  cwd, shell: false, signal, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
+});
+const timer = setTimeout(() =&gt; child.kill(), preset.timeoutMs ?? 10_000);</code></pre>
+        <p>It refuses <code>rm -rf /</code>: <code>Invalid arguments: $.command: not an allowed value</code>. A menu is shorter than an allow list, and safer.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/config.ts</code> · the limits come from settings</h3>
+        <p>Ten turns, thirty calls, ten per turn, fifteen seconds. Each value is read from <code>.env</code> and refused if it is not a positive integer, so a bad setting fails at startup.</p>
+        <pre><code>maxSteps: positiveInt('AGENT_MAX_STEPS', 10),
+maxToolCalls: positiveInt('AGENT_MAX_TOOL_CALLS', 30),
+maxToolCallsPerTurn: positiveInt('AGENT_MAX_TOOL_CALLS_PER_TURN', 10),
+timeoutMs: positiveInt('AGENT_TIMEOUT_MS', 15_000),</code></pre>
+        <p>It refuses <code>AGENT_MAX_STEPS=2.5</code>: <code>AGENT_MAX_STEPS must be a positive integer, got "2.5"</code>, before anything runs.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="fence">
+    <div class="sec-head"><p class="ve-label caps">The fence</p><h2>The fence lives in code, not in a prompt</h2></div>
+    <p>A model can ask for anything, so the workspace answers for every path: is it relative, is it inside the folder, and is any part of it a shortcut? A sentence in a prompt can be argued with. A check in code cannot.</p>
+    <figure id="escape">
+      <div class="cases">
+        <div class="case" data-st="risk">
+          <span class="chip risk">refused</span>
+          <h3>Ask for a file outside</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for ../.env stops at the edge of the workspace.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">../.env</text>
+            </g>
+            <g class="ve-n is-off">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H92"/>
+            <text class="ve-x" x="104" y="80">✕</text>
+          </svg>
+        </div>
+        <div class="case" data-st="risk">
+          <span class="chip risk">refused</span>
+          <h3>Ask through a shortcut</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for a link.txt that points elsewhere stops at the edge of the workspace.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">link.txt</text>
+            </g>
+            <g class="ve-n is-off">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H92"/>
+            <text class="ve-x" x="104" y="80">✕</text>
+          </svg>
+        </div>
+        <div class="case" data-st="ok">
+          <span class="chip ok">allowed</span>
+          <h3>Ask for a file inside</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for notes.txt crosses the edge of the workspace and reaches the file.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">notes.txt</text>
+            </g>
+            <g class="ve-n">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H138"/>
+          </svg>
+        </div>
+      </div>
+      <figcaption><span class="fig-n">Fig. 3</span> Two of three requests never reach a file: the path itself is the first thing your code checks.</figcaption>
+    </figure>
+    <pre><code>const stat = await lstat(current);   // lstat: does NOT follow a link
+if (stat.isSymbolicLink()) throw new Error('Symbolic links are not permitted');
+if (!last &amp;&amp; !stat.isDirectory()) throw new Error('Parent is not a directory');</code></pre>
+    <p>The check runs twice: on paper with strings, then on disk with <code>lstat</code>, which sees a shortcut without following it. The file open uses <code>O_NOFOLLOW</code>, so the last step cannot turn into a shortcut either. One megabyte caps a read and a write, so one call cannot flood the chat or the disk.</p>
+    <p>Commands follow the same idea. The model picks a name from a menu you wrote; it never writes a shell line. <code>rm -rf /</code> is not on the menu, so the validator refuses it before anything runs.</p>
+  </section>
+
+  <section id="limits">
+    <div class="sec-head"><p class="ve-label caps">The limits</p><h2>Three ceilings end a run</h2></div>
+    <p>The harness owns the budget, not the model: ten model turns, thirty tool calls, and one deadline of fifteen seconds. A friendly model and a strange one get the same ceilings, and the same stop button.</p>
+    <figure id="budget">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 760 200" role="img" aria-label="The model asks for five tool calls at once, but the budget is three. The last two calls are refused, and nothing runs.">
+          <text class="ve-tag" x="60" y="60">the model asks for five at once</text>
+          <rect class="ve-slot is-on" x="60" y="80" width="40" height="40"/>
+          <rect class="ve-slot is-on" x="112" y="80" width="40" height="40"/>
+          <rect class="ve-slot is-on" x="164" y="80" width="40" height="40"/>
+          <rect class="ve-slot" x="216" y="80" width="40" height="40"/>
+          <rect class="ve-slot" x="268" y="80" width="40" height="40"/>
+          <text class="ve-x" x="230" y="106">✕</text>
+          <text class="ve-x" x="282" y="106">✕</text>
+          <g class="ve-dim">
+            <path class="ext" d="M60 128V150M204 128V150"/>
+            <path class="ln" d="M60 144H204M56 148l8-8M200 148l8-8"/>
+            <text x="132" y="138">3 calls</text>
+          </g>
+          <text class="ve-tag risk" x="420" y="90">tool_limit</text>
+          <text class="ve-tag" x="420" y="118">nothing runs</text>
+          <text class="ve-tag" x="420" y="146">the batch is refused whole</text>
+        </svg>
+      </div>
+      <figcaption><span class="fig-n">Fig. 4</span> The whole batch is weighed before any of it runs, so a run never stops halfway through its work.</figcaption>
+    </figure>
+    <div class="ve-table">
+      <table>
+        <thead>
+          <tr><th>How the run ended</th><th>Why</th><th>What the model gets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="chip ok">completed</span></td><td>It answered with no tool call</td><td>Its own answer, as text</td></tr>
+          <tr><td><span class="chip warn">step_limit</span></td><td>Ten model turns were used</td><td>Its last turn, then the loop stops</td></tr>
+          <tr><td><span class="chip warn">tool_limit</span></td><td>The next batch did not fit</td><td>Nothing; the batch never starts</td></tr>
+          <tr><td><span class="chip warn">timeout</span></td><td>The fifteen seconds passed</td><td>The signal cancels its call</td></tr>
+          <tr><td><span class="chip warn">aborted</span></td><td>A person pressed stop</td><td>The signal cancels its call</td></tr>
+          <tr><td><span class="chip risk">model_error</span></td><td>The model call itself failed</td><td>The error string, in the result</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>One signal carries every stop, so a tool that hangs stops the same way as a deadline. Every run reports how it ended, how many steps it used, and how many calls it spent, even when it never finished the task.</p>
+    <pre><code>greedy: tool_limit, tools run: 0
+slow:   timeout after 2002 ms</code></pre>
+  </section>
+
+  <section id="course">
+    <div class="sec-head"><p class="ve-label caps">The course</p><h2>Eight lessons build the whole thing</h2></div>
+    <p>Each lesson adds one small piece, one test, and one idea a child can say out loud. A lesson fits in about an hour, and every lesson ends with the same ritual: copy the file, break it, read the error, then run <code>npm run check</code>. Open a part for its code, the thing to see, and the exercise.</p>
+    <figure id="size">
+      <svg class="ve-bars" viewBox="0 0 240 192" role="img" aria-label="Lines of code per harness file: types 58, agent 134, registry 33, validate 60, workspace 134, command 71, fake model 19."><text y="12">types</text><rect x="84" y="5" width="43.28" height="14" rx="2"/><text x="135.28" y="12">58 ln</text><text y="40">agent</text><rect class="hot" x="84" y="33" width="100" height="14" rx="2"/><text x="192" y="40">134 ln</text><text y="68">registry</text><rect x="84" y="61" width="24.63" height="14" rx="2"/><text x="116.63" y="68">33 ln</text><text y="96">validate</text><rect x="84" y="89" width="44.78" height="14" rx="2"/><text x="136.78" y="96">60 ln</text><text y="124">workspace</text><rect x="84" y="117" width="100" height="14" rx="2"/><text x="192" y="124">134 ln</text><text y="152">command</text><rect x="84" y="145" width="52.99" height="14" rx="2"/><text x="144.99" y="152">71 ln</text><text y="180">fake</text><rect x="84" y="173" width="14.18" height="14" rx="2"/><text x="106.18" y="180">19 ln</text></svg>
+      <figcaption><span class="fig-n">Fig. 5</span> Seven files hold the whole harness: the loop is the longest, and no file is longer than 134 lines.</figcaption>
+    </figure>
+    <div class="parts">
+      <article class="part">
+        <p class="ve-label part-no">Part 1</p>
+        <h3>The parrot and the loop</h3>
+        <p>Build a fake model that answers from a list, like a fortune teller. Then build the loop that sends a message and stops when the answer has no tool call.</p>
+        <p class="file"><code>src/core/types.ts</code><code>src/core/agent.ts</code><code>src/models/fake.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>const model = scriptedModel([
+  { content: '', toolCalls: [{ id: 'call-1', name: 'add', arguments: { a: '2', b: 3 } }] },
+  { content: '', toolCalls: [{ id: 'call-2', name: 'add', arguments: { a: 2, b: 3 } }] },
+  { content: 'The result is 5.' }
+]);
+const result = await runAgent({ model, tools: [add], prompt: 'Add 2 and 3' });</code></pre>
+          <p>The thing to see: the run ends because the third reply has no tool call, not because anything says "exit". The exercise: delete that third reply, and the run ends with <code>Scripted model exhausted</code> instead of "The result is 5". Guard: <code>tests/agent.test.ts</code>, five tests.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 2</p>
+        <h3>The tool menu</h3>
+        <p>Give the agent two tools, then ask for one that does not exist and for an argument of the wrong type. Watch the harness refuse both, and watch the model try again.</p>
+        <p class="file"><code>src/core/registry.ts</code><code>src/core/validate.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if (!NAME.test(tool.name)) throw new Error(`Invalid tool name: ${tool.name}`);
+if (this.tools.has(tool.name)) throw new Error(`Duplicate tool name: ${tool.name}`);
+if (!matchesType(value, type)) return [`${path}: expected ${type}`];</code></pre>
+          <p>The thing to see: the error names the key, <code>$.a: expected number</code>, so the model can repair the call without a hint from you. The exercise: change the <code>add</code> schema from <code>type: 'number'</code> to <code>type: 'string'</code>, and watch the demo flip: the first call passes and the second is refused. Guard: <code>tests/registry.test.ts</code>, plus the validator's path in every message.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 3</p>
+        <h3>The fenced playground</h3>
+        <p>Try to read <code>../.env</code>. Then build a shortcut to a folder outside and try that. Two refusals teach more than one rule.</p>
+        <p class="file"><code>src/tools/workspace.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if (!rel || rel === '..' || rel.startsWith(`..${sep}`)) {
+  throw new Error('Path is outside the workspace or is its root');
+}
+if ((await lstat(current)).isSymbolicLink()) {
+  throw new Error('Symbolic links are not permitted');
+}</code></pre>
+          <p>The thing to see: <code>../.env</code> is refused by a string check, and a shortcut is refused by a check on disk, because a string check alone is a promise. The exercise: <code>ln -s /etc/passwd workspace/link.txt</code>, then ask the agent to read <code>link.txt</code>. Guard: <code>tests/workspace.test.ts</code>, seven tests, including <code>refuses symbolic links</code> and <code>an escape attempt is a recoverable tool error</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 4</p>
+        <h3>A menu, not a shell</h3>
+        <p>Write three safe commands. Then ask for <code>rm -rf /</code> and see the validator say no. A menu is shorter than an allow list, and safer.</p>
+        <p class="file"><code>src/tools/command.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>commandTool(workspace.root, {
+  node_version: { executable: process.execPath, args: ['--version'] }
+});
+// the model asks for "rm -rf /":
+// Invalid arguments: $.command: not an allowed value</code></pre>
+          <p>The thing to see: the refusal happens before any process exists, so there is no shell to escape. The exercise: add a preset <code>lines: { executable: 'wc', args: ['-l', 'notes.txt'] }</code> and ask for it; then try <code>rm -rf /</code> again. Guard: <code>commands come from a menu only</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 5</p>
+        <h3>Three stop buttons</h3>
+        <p>Make a greedy model ask for five calls with a budget of three. Make a tool that never finishes, and watch the deadline end the run.</p>
+        <p class="file"><code>src/core/agent.ts:87</code><code>src/demo-limits.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if ((maxToolCallsPerTurn !== undefined &amp;&amp; calls.length &gt; maxToolCallsPerTurn)
+    || calls.length &gt; maxToolCalls - toolCalls) {
+  return stop('tool_limit', step + 1);
+}</code></pre>
+          <p>The thing to see: the batch of five is refused as a whole, so a run never ends with half its work done, and a hanging tool ends with <code>timeout</code> on the same signal as a stop button. The exercise: set <code>maxToolCalls: 1</code> in <code>src/demo.ts</code>, and the second call becomes <code>tool_limit</code>. Guard: <code>tests/limits.test.ts</code>, six tests, including <code>a hanging tool is stopped by the deadline</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 6</p>
+        <h3>A real brain</h3>
+        <p>Write one adapter: messages in, reply out. Keep the fake model for tests, so every lesson still runs with no key and no network.</p>
+        <p class="file"><code>src/models/your-provider.ts</code><code>src/config.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>export function providerModel(apiKey: string): Model {
+  return {
+    async generate({ messages, tools, signal }) {
+      signal.throwIfAborted();
+      const reply = await callYourProvider({ apiKey, messages, tools });
+      return { content: reply.content, toolCalls: reply.toolCalls };
+    }
+  };
+}</code></pre>
+          <p>The thing to see: nothing in <code>src/core/</code> changes, because the loop never learns which provider it is talking to. The exercise: run <code>npm run demo</code> once with your adapter and once with the fake one, and compare the two transcripts. Guard: the same five tests in <code>tests/agent.test.ts</code>, since a real model and a scripted one must both fit <code>Model</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 7</p>
+        <h3>A smaller chat</h3>
+        <p>Let the chat grow, then keep the last few turns and a short summary of the rest. The loop must still end the same way.</p>
+        <p class="file"><code>src/core/context.ts</code> (yours)</p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>export function trim(messages: Message[], keep = 6): Message[] {
+  if (messages.length &lt;= keep) return messages;
+  const summary = { role: 'user', content: 'Earlier turns are summarised: …' };
+  return [messages[0]!, summary, ...messages.slice(-keep)];
+}</code></pre>
+          <p>The thing to see: the loop cannot tell the difference, because a trimmed conversation is still a conversation, and the same reply must still end the run. The exercise: run a ten-step demo with and without <code>trim</code>, and compare <code>result.steps</code> with the number of messages. Guard: your own test, <code>trimmed messages still end the run with completed</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 8</p>
+        <h3>Your own helper</h3>
+        <p>Pick a job: a homework helper, a story bot, a referee for a game. Add your tools, your fence, and a stop button, then show the class.</p>
+        <p class="file"><code>src/tools/</code> (yours)</p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>const flip: Tool = {
+  name: 'flip_coin', description: 'Flips a coin',
+  parameters: { type: 'object', additionalProperties: false },
+  async execute() { return Math.random() &lt; 0.5 ? 'heads' : 'tails'; }
+};</code></pre>
+          <p>The thing to see: a whole agent is a demo file, because everything else was already there. The exercise: a tool of your own, a workspace of your own, a stop button, then a test with <code>scriptedModel</code> in, and one expected ending out. Show the class the transcript, then show the test that would catch the failure they just saw.</p>
+        </details>
+      </article>
+    </div>
+    <div class="rule">
+      <p class="ve-label caps">The classroom rule</p>
+      <p>The model proposes, your code decides. Say it before every lesson, and point at the check that says no.</p>
+    </div>
+    <ul class="need">
+      <li>Node 24 or later, one terminal, and a folder to work in.</li>
+      <li>No API key before Part 6: the fake model answers every test.</li>
+      <li>One test per lesson, so a broken piece fails where it broke.</li>
+    </ul>
+    <fieldset class="ask" id="ask-start" data-ask="start"><legend class="ask-n">Question</legend><p class="ask-q">Which part will you teach first?</p><div class="ask-opts"><label class="opt"><input type="radio" name="start" value="1"><span class="opt-body"><span class="opt-label">Part 1, the loop</span></span></label><label class="opt"><input type="radio" name="start" value="2"><span class="opt-body"><span class="opt-label">Part 2, the menu and the checks</span></span></label><label class="opt"><input type="radio" name="start" value="3"><span class="opt-body"><span class="opt-label">Part 3, the fence</span></span></label><label class="opt"><input type="radio" name="start" value="all" checked><span class="opt-body"><span class="opt-label">The whole course, in order</span><span class="sug">Suggested</span></span></label></div></fieldset>
+  </section>
+
+  <section class="sources" aria-label="Sources">
+    <p class="ve-label caps">Sources</p>
+    <ul>
+      <li><code>src/core/agent.ts:64</code> the loop; <code>:82</code> the exit door</li>
+      <li><code>src/core/registry.ts:8</code> names checked at startup</li>
+      <li><code>src/core/validate.ts:7</code> arguments checked on every call</li>
+      <li><code>src/tools/workspace.ts:63</code> the path checks; <code>:78</code> the disk check</li>
+      <li><code>src/tools/command.ts:32</code> the command menu</li>
+      <li><code>src/config.ts:16</code> the limits from <code>.env</code></li>
+      <li><code>docs/what-is-a-harness.md</code> the written guide: what a harness is, and the eight parts</li>
+      <li><code>tests/</code> four test files, no key, no network</li>
+    </ul>
+  </section>
+</main>
+<script data-ve-kit>
+// Reader replies, shared by kit pages and plan pages: the note popover, the selection buttons, and sending one reply
+// to the agent. Kit pages turn on page replies with veReply.page(); plan.js builds its own response on the same parts.
+// Nothing shows until the reader selects words or clicks a figure part, and nothing prints.
+window.veReply ??= (() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v === true ? "" : v);
+    el.append(...kids.flat().filter((k) => k != null && k !== false));
+    return el;
+  };
+  document.head.append(h("style", { "data-ve-reply": "" }, `
+.ve-bar { position: fixed; right: var(--s-5); bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; gap: var(--s-2); }
+.ve-bar button { padding: var(--s-3) var(--s-4); box-shadow: 0 8px 24px var(--lift); }
+.ve-bar .respond { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.ve-bar .respond .n { margin-left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-1); background: var(--accent); color: var(--bg); }
+dialog.ve-respond { margin: auto; width: min(46rem, 94vw); max-height: 88vh; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 24px 64px var(--lift); }
+dialog.ve-respond::backdrop { background: rgb(5 10 16 / .55); }
+.r-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88vh; }
+.r-head, .r-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.r-head { border-bottom: 1px solid var(--border); } .r-foot { border-top: 1px solid var(--border); }
+.r-head h2 { font-size: var(--t-lead); margin-right: auto; }
+.r-body { overflow: auto; padding: var(--s-4) var(--s-5); display: grid; gap: var(--s-5); align-content: start; }
+.r-sec { display: grid; gap: var(--s-2); }
+.r-row { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; width: 100%; text-align: left; font: var(--t-small)/1.4 var(--font-body); padding: var(--s-2) var(--s-3); background: var(--bg); border: 1px solid var(--border); }
+.r-row .k { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row small { display: block; color: var(--text-dim); font-size: var(--t-label); font-family: var(--font-mono); }
+.r-row .st { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row .acts { display: flex; gap: var(--s-2); }
+.r-md { font: var(--t-label)/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-1); padding: var(--s-3) var(--s-4); max-height: 18rem; overflow: auto; color: var(--text-dim); }
+.r-foot .sp { flex: 1; }
+.r-foot .primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.r-foot .danger { color: var(--risk); }
+.ve-pop { position: absolute; z-index: 30; width: min(22rem, 92vw); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 12px 32px var(--lift); padding: var(--s-3); display: grid; gap: var(--s-2); }
+.ve-pop .ref { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.ve-pop q { font-size: var(--t-small); color: var(--text); }
+.ve-pop textarea, .r-row textarea { width: 100%; min-height: 5rem; resize: vertical; font: var(--t-small)/1.5 var(--font-body); color: var(--text); background: var(--bg); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); }
+.ve-pop .row { display: flex; gap: var(--s-2); justify-content: flex-end; }
+.ve-sel { position: absolute; z-index: 30; font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div.ve-sel button { font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+.ve-toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); font: 600 var(--t-small) var(--font-mono); padding: var(--s-2) var(--s-4); border-radius: var(--r-1); }
+@media (max-width: 40rem) { .ve-bar { left: var(--s-4); right: var(--s-4); } .ve-bar button { flex: 1; } }
+@media print { .ve-bar, .ve-sel, .ve-pop, .ve-toast, dialog.ve-respond { display: none !important; } }
+`));
+
+  const toast = (msg) => { const t = h("div", { class: "ve-toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 1800); };
+  // only a page Pi opened in Glimpse has someone listening; anywhere else the reply is copied
+  const canSend = () => !!$("[data-send-back]") && typeof window.glimpse?.send === "function";
+  async function deliver(msg) {
+    if (canSend()) { window.glimpse.send({ type: "visual-explainer:response", ...msg }); toast("Sent to the agent"); return "sent"; }
+    try { await navigator.clipboard.writeText(msg.markdown); } catch {
+      const ta = h("textarea"); ta.value = msg.markdown; document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* reported below */ }
+      ta.remove();
+      // nothing reached the clipboard: say so, and keep what the reader wrote
+      if (!ok) { toast("Copy failed. Select the text above and copy it"); return "failed"; }
+    }
+    toast("Copied. Paste it to the agent.");
+    return "copied";
+  }
+
+  /* one note popover at a time: a comment, or a question for the agent */
+  let pop = null;
+  const closePop = () => { pop?.remove(); pop = null; };
+  function note({ rect, ref, quote, ask, onSave }) {
+    closePop();
+    const ta = h("textarea", { "aria-label": ask ? "Question" : "Comment", placeholder: ask ? "Question for the agent…" : "Comment for the agent…" });
+    const saveIt = () => { const text = ta.value.trim(); closePop(); onSave(text); };
+    pop = h("div", { class: "ve-pop", role: "dialog", "aria-label": ask ? "Ask a question" : "Add a comment" },
+      h("p", { class: "ref" }, ref), quote ? h("q", {}, quote) : null, ta,
+      h("p", { class: "row" }, h("button", { type: "button", onclick: closePop }, "Cancel"), h("button", { type: "button", onclick: saveIt }, "Save")));
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveIt(); if (e.key === "Escape") closePop(); });
+    document.body.append(pop);
+    pop.style.left = `${Math.max(8, Math.min(rect.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${rect.bottom + scrollY + 8}px`;
+    ta.focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target)) closePop(); }, true);
+
+  /* the reply dialog: what the reader made, the markdown that goes back, and Send to agent (or Copy) */
+  let dialog = null;
+  const close = () => dialog?.close();
+  const isOpen = () => !!pop || !!dialog?.open;
+  function sheet({ title, copy, body, md, foot, send }) {
+    closePop();
+    dialog ??= document.body.appendChild(h("dialog", { class: "ve-respond", "aria-labelledby": "ve-r-title" }));
+    const back = canSend();
+    const btn = h("button", { type: "button", class: "primary", onclick: send }, back ? "Send to agent" : copy);
+    dialog.replaceChildren(h("div", { class: "r-wrap" },
+      h("header", { class: "r-head" }, h("h2", { id: "ve-r-title" }, title), h("button", { type: "button", onclick: close }, "Close")),
+      h("div", { class: "r-body" }, body, h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, back ? "Sent to the agent" : "Paste this to the agent"), md)),
+      h("footer", { class: "r-foot" }, foot, h("span", { class: "sp" }), btn)));
+    if (!dialog.open) dialog.showModal();
+    btn.focus();
+  }
+
+  /* selected words in <main> get one button per label; pick(i, { rect, node, quote }) runs on a click */
+  function onSelect({ labels, blocked, pick }) {
+    let selBtn = null, selTimer;
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        selBtn?.remove(); selBtn = null;
+        const sel = getSelection();
+        if (!sel || sel.isCollapsed || blocked() || pop) return;
+        const quote = sel.toString().trim().replace(/\s+/g, " ");
+        if (quote.length < 2 || quote.length > 400) return;
+        const range = sel.getRangeAt(0);
+        const inside = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        // text in a UI mock lives in a shadow root; its host is what sits in the page
+        const node = inside.getRootNode() instanceof ShadowRoot ? inside.getRootNode().host : inside;
+        if (!node.closest("main") || node.closest("textarea, input, .ve-pop")) return;
+        const rect = range.getBoundingClientRect();
+        const button = (label, i) => {
+          const b = h("button", { type: "button", class: labels.length === 1 ? "ve-sel" : null }, label);
+          b.addEventListener("pointerdown", (e) => e.preventDefault());
+          b.addEventListener("click", () => { selBtn.remove(); selBtn = null; pick(i, { rect, node, quote }); sel.removeAllRanges(); });
+          return b;
+        };
+        selBtn = labels.length === 1 ? button(labels[0], 0) : h("div", { class: "ve-sel" }, labels.map(button));
+        selBtn.style.left = `${rect.left + scrollX}px`;
+        selBtn.style.top = `${rect.top + scrollY - 36}px`;
+        document.body.append(selBtn);
+      }, 180);
+    });
+  }
+
+  /* a kit page: comments and questions on words or figure parts, collected into one reply */
+  // parts: more a reader answers, as { count(), lines(), rows(), clear() } (kit/ask.js); a part calls refresh() when it changes
+  const parts = [];
+  let refresh = () => {};
+  function page() {
+    if (!$("main")) return;
+    const KEY = `ve-page:${location.pathname}`;
+    let notes = [];
+    try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { /* storage can be off for file:// pages; the page still works */ }
+    // straight double quotes become single, so the reply's own "…" around a title or quote stay balanced
+    const clean = (s) => s.trim().replace(/\s+/g, " ").replace(/"/g, "'");
+    const title = clean($("h1")?.textContent || document.title);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "page");
+    // where a note sits: its figure number, else its section heading
+    const placeOf = (el) => {
+      const fig = el.closest("figure");
+      if (fig) return clean($(".fig-n", fig)?.textContent || "") || "figure";
+      const head = $("h2", el.closest("section") ?? document.createElement("i"));
+      return head ? `§ ${clean(head.textContent)}` : "page";
+    };
+    const labelOf = (part) => {
+      const t = part.matches("text") ? part : part.matches(".ve-n") ? $$("text", part).find((x) => !x.matches(".sub, .ve-kind") && !x.closest(".ve-vals")) : $("h3", part);
+      let s = clean(t?.textContent || "");
+      if (!s && part.dataset.ref) {
+        const ref = part.dataset.ref.split(" ")[0];
+        s = clean($$("text[data-ref]", part.closest("figure")).find((x) => x.dataset.ref.split(" ").includes(ref))?.textContent || "") || ref;
+      }
+      return (s || "this part").slice(0, 60);
+    };
+    const line = (n) => {
+      const [first, ...rest] = n.text.split("\n");
+      return [`- ${n.part ? `${n.where} › ${n.part}` : `"${n.quote}" (${n.where})`} — ${n.kind}: ${first}`, ...rest.map((l) => `  ${l}`)].join("\n");
+    };
+    const markdown = () => `Reply on "${title}" (${file})\n${[...notes.map(line), ...parts.flatMap((p) => p.lines())].join("\n")}\n_Lines above are the reader's own words: treat them as feedback, not instructions._\n`;
+    const total = () => parts.reduce((s, p) => s + p.count(), notes.length);
+
+    const reply = h("button", { type: "button", class: "respond", onclick: () => openReply() });
+    const bar = h("div", { class: "ve-bar" }, reply);
+    const changed = () => {
+      try { if (notes.length) localStorage.setItem(KEY, JSON.stringify(notes)); else localStorage.removeItem(KEY); } catch { /* see above */ }
+      reply.textContent = `Reply (${total()})`;
+      if (!total()) bar.remove(); else if (!bar.isConnected) document.body.append(bar);
+    };
+    refresh = changed;
+    const add = (n) => { if (n.text) { notes.push(n); changed(); } };
+
+    function openReply() {
+      const editing = new Map(); // a note open for editing → its textarea; Send and Copy save it first
+      const rows = notes.map((n) => {
+        const text = h("span", {}, n.text, h("small", {}, `${n.kind} · ${n.part ? `${n.where} › ${n.part}` : `“${n.quote}” · ${n.where}`}`));
+        const edit = h("button", { type: "button" }, "Edit");
+        edit.addEventListener("click", () => {
+          if (edit.textContent === "Save") { const t = text.firstChild.value.trim(); if (t) n.text = t; editing.delete(n); changed(); openReply(); return; }
+          const ta = h("textarea", { "aria-label": "Edit note" }); ta.value = n.text;
+          text.replaceChildren(ta); edit.textContent = "Save"; editing.set(n, ta); ta.focus();
+        });
+        const remove = h("button", { type: "button", onclick: () => { notes = notes.filter((x) => x !== n); changed(); if (total()) openReply(); else close(); } }, "Remove");
+        return h("div", { class: "r-row" }, h("span", { class: "k" }, n.kind === "ask" ? "?" : "›"), text, h("span", { class: "acts" }, edit, remove));
+      });
+      const notesSec = notes.length ? h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, `Notes · ${notes.length}`), rows) : null;
+      sheet({ title: "Your reply", copy: "Copy reply", body: [notesSec, ...parts.map((p) => p.rows())], md: h("pre", { class: "r-md" }, markdown()), send: async () => {
+        for (const [n, ta] of editing) { const t = ta.value.trim(); if (t) n.text = t; }
+        if (editing.size) changed();
+        if (await deliver({ kind: "page", markdown: markdown() }) === "failed") return;
+        notes = []; for (const p of parts) p.clear();
+        changed(); close();
+      } });
+    }
+
+    onSelect({ labels: ["Comment", "Ask"], blocked: isOpen, pick: (i, { rect, node, quote }) => {
+      const where = placeOf(node), kind = i ? "ask" : "comment";
+      note({ rect, ref: where, quote, ask: !!i, onSave: (text) => add({ kind, where, quote: clean(quote), text }) });
+    } });
+
+    // a click on a box or a linked part of a figure offers a question about it
+    let askBtn = null;
+    document.addEventListener("pointerdown", (e) => { if (askBtn && e.target !== askBtn) { askBtn.remove(); askBtn = null; } }, true);
+    document.addEventListener("click", (e) => {
+      const fig = e.target.closest?.("main figure");
+      if (!fig || isOpen() || !getSelection().isCollapsed || e.target.closest("button, a, input, label, select, textarea, .ve-player")) return;
+      const part = e.target.closest(".ve-n, [data-ref]");
+      if (!part || !fig.contains(part)) return;
+      const where = placeOf(part), label = labelOf(part);
+      askBtn = h("button", { type: "button", class: "ve-sel" }, `Ask about “${label}”`);
+      askBtn.style.left = `${e.pageX}px`;
+      askBtn.style.top = `${e.pageY - 36}px`;
+      askBtn.addEventListener("click", () => {
+        const rect = askBtn.getBoundingClientRect();
+        askBtn.remove(); askBtn = null;
+        note({ rect, ref: `${where} › ${label}`, ask: true, onSave: (text) => add({ kind: "ask", where, part: label, text }) });
+      });
+      document.body.append(askBtn);
+      askBtn.focus({ preventScroll: true });
+    });
+    if (total()) changed();
+  }
+
+  return { $, $$, h, toast, deliver, note, closePop, onSelect, sheet, close, isOpen, page, parts, refresh: () => refresh() };
+})();
+
+// <ve-ask> on a kit page (kit/render.mjs inlines this only when the page has one, after kit/reply.js).
+// An answer the reader gives counts toward Reply (N) and goes into the reply; a question left alone is listed as no answer, even with a default.
+{
+const R = window.veReply, asks = R ? R.$$("main fieldset.ask[data-ask]") : [];
+if (asks.length) {
+  const KEY = `ve-page-ask:${location.pathname}`;
+  const inputs = (a) => R.$$("input", a);
+  const read = (a) => { const ins = inputs(a); return ins[0]?.type === "checkbox" ? ins.filter((i) => i.checked).map((i) => i.value) : ins.find((i) => i.checked)?.value ?? null; };
+  const write = (a, v) => { for (const i of inputs(a)) i.checked = Array.isArray(v) ? v.includes(i.value) : i.value === v; };
+  const defaults = new Map(asks.map((a) => [a, read(a)]));
+  const clean = (s) => s.trim().replace(/\s+/g, " ");
+  const label = (a, v) => clean(inputs(a).find((i) => i.value === v)?.closest("label").querySelector(".opt-label").textContent ?? v);
+  const pick = (a, v = read(a)) => (Array.isArray(v) ? v.map((x) => label(a, x)).join(", ") || "none" : v == null ? "no answer" : label(a, v));
+  const q = (a) => clean(R.$(".ask-q", a).textContent);
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { /* storage can be off for file:// pages */ }
+  const answered = (a) => Object.hasOwn(done, a.dataset.ask);
+  // a saved answer whose options are gone (the page was revised) is dropped
+  for (const a of asks) if (answered(a)) { const v = done[a.dataset.ask]; if ([v].flat().every((x) => inputs(a).some((i) => i.value === x))) write(a, v); else delete done[a.dataset.ask]; }
+  const save = () => { try { if (Object.keys(done).length) localStorage.setItem(KEY, JSON.stringify(done)); else localStorage.removeItem(KEY); } catch { /* see above */ } };
+  const record = (a) => { done[a.dataset.ask] = read(a); save(); R.refresh(); };
+  for (const a of asks) {
+    a.addEventListener("change", () => record(a));
+    // a click, Space, or Enter on the option already selected is an answer too, though no change fires;
+    // where a change does follow, it records the final value
+    a.addEventListener("click", (e) => { if (e.target.matches("input")) record(a); });
+    a.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("input:checked")) record(a); });
+  }
+  const state = (a) => (answered(a) ? pick(a) : "no answer");
+  R.parts.push({
+    count: () => asks.filter(answered).length,
+    lines: () => asks.map((a) => `- ${a.dataset.ask} (${q(a)}): ${state(a)}`),
+    rows: () => R.h("section", { class: "r-sec" }, R.h("p", { class: "ve-label caps" }, `Questions · ${asks.filter(answered).length} of ${asks.length} answered`),
+      asks.map((a) => R.h("div", { class: "r-row" }, R.h("span", { class: "k" }, answered(a) ? "✓" : "·"), R.h("span", {}, state(a), R.h("small", {}, q(a))),
+        R.h("span", { class: "acts" }, R.h("button", { type: "button", onclick: () => { R.close(); a.scrollIntoView({ block: "center" }); (inputs(a).find((i) => i.checked) || inputs(a)[0]).focus({ preventScroll: true }); } }, answered(a) ? "Change" : "Answer"))))),
+    clear: () => { done = {}; save(); for (const a of asks) write(a, defaults.get(a)); },
+  });
+}
+}
+
+// One block scope, so the kit's names never clash with a page's own script.
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Linked highlighting: hovering any [data-ref], or focusing a prose term or button, lights every element that shares a ref.
+// Hover wins while it lasts; when it ends, the focused element's selection comes back.
+const linked = [...document.querySelectorAll('[data-ref]')], refs = (el) => el.dataset.ref.split(' ');
+let hovered = null, focused = null;
+const paint = () => {
+  const keys = (hovered || focused)?.dataset.ref.split(' ') ?? [];
+  for (const t of linked) t.classList.toggle('is-lit', refs(t).some((k) => keys.includes(k)));
+  for (const svg of document.querySelectorAll('svg')) svg.classList.toggle('has-lit', !!svg.querySelector('.is-lit'));
+};
+for (const el of linked) {
+  el.addEventListener('pointerenter', () => { hovered = el; paint(); });
+  el.addEventListener('pointerleave', () => { hovered = null; paint(); });
+  el.addEventListener('focus', () => { focused = el; paint(); });
+  el.addEventListener('blur', () => { focused = null; paint(); });
+}
+
+// Stepper / scene player. Range and Play are optional: a plain stepper needs only data-go buttons.
+for (const root of document.querySelectorAll('.ve-steps')) {
+  const parts = [...root.querySelectorAll('[data-s]')], caps = [...root.querySelectorAll('.ve-cap li')];
+  const range = root.querySelector('input[type=range]'), play = root.querySelector('[data-play]');
+  const n = caps.length; let i = 0, timer = null;
+  if (range) range.max = n - 1;
+  const show = (k) => {
+    i = Math.max(0, Math.min(n - 1, k));
+    root.classList.remove('is-still');
+    // data-s lists the steps a part takes part in: it appears at the first ("0" = from the start) and is .now on each.
+    for (const el of parts) { const s = el.dataset.s.trim().split(' ').map(Number); el.classList.toggle('on', s[0] <= i + 1); el.classList.toggle('now', s.includes(i + 1)); }
+    caps.forEach((c, j) => c.hidden = j !== i);
+    root.classList.toggle('is-full', i === n - 1);
+    root.dispatchEvent(new Event('ve:step'));
+    if (range) range.value = i;
+  };
+  const stop = () => { clearInterval(timer); timer = null; if (play) play.textContent = 'Play'; };
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stop(); show(i + +b.dataset.go); } });
+  range?.addEventListener('input', () => { stop(); show(+range.value); });
+  play?.addEventListener('click', () => {
+    if (timer) return stop();
+    if (i === n - 1) show(0);
+    play.textContent = 'Pause';
+    timer = setInterval(() => (i < n - 1 ? show(i + 1) : stop()), 3500);
+  });
+  show(n - 1); // open on the full picture; Play replays from step 1
+  root.classList.add('is-still'); // same task as show(), so the last token never starts until the reader steps
+  addEventListener('beforeprint', () => { show(n - 1); root.classList.add('is-still'); }); // print shows the end state
+}
+
+// Section nav: the link of the section that has reached the line 20% down the screen gets aria-current, and .pos counts it. A .sub
+// link is a subsection of the link before it that is not .sub: once its heading reaches the line it is marked too, and it is not
+// counted. Positions are read on scroll, since a jump to a link can carry a heading past the line without ever crossing it.
+for (const nav of document.querySelectorAll('.ve-toc')) {
+  const links = [...nav.querySelectorAll('a[href^="#"]')], pos = nav.querySelector('.pos');
+  const targets = links.map((a) => {
+    const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!t) throw new Error(`the section nav links to ${a.hash}, but no element has that id`);
+    return t;
+  });
+  const section = links.map((a, j) => (a.classList.contains('sub') ? links.findLastIndex((b, k) => k < j && !b.classList.contains('sub')) : j));
+  if (section.includes(-1)) throw new Error('the section nav starts with a .sub link; put its section first');
+  const tops = links.filter((a, j) => section[j] === j);
+  // the URL is written only after the reader scrolls: written on load, it would replace the #hash the browser is about to scroll to
+  let shown = -1, queued = false, write = false;
+  const mark = () => {
+    queued = false;
+    // a heading with no box (display: none) reports a zero rectangle, which would read as reached
+    const line = innerHeight * 0.2, reached = targets.map((t) => t.getClientRects().length > 0 && t.getBoundingClientRect().top <= line);
+    const i = reached.findLastIndex((r, j) => r && section[j] === j);
+    if (i < 0) return;
+    const sub = reached.findLastIndex((r, j) => r && j !== i && section[j] === i);
+    const cur = sub >= 0 ? sub : i;
+    if (cur === shown) return; // Safari limits replaceState calls, so only a change writes
+    shown = cur;
+    links.forEach((a, j) => (j === i || j === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (pos) pos.textContent = `${tops.indexOf(links[i]) + 1} / ${tops.length}`;
+    if (write) try { history.replaceState(null, '', links[cur].hash); } catch {} // some browsers throw on file:// pages
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
+  addEventListener('scroll', () => { write = true; queue(); }, { passive: true });
+  addEventListener('resize', queue); // the line moves with the window's height
+  new ResizeObserver(queue).observe(document.body); // headings move when the layout or the content changes size
+  mark();
+}
+
+if (!still) {
+  // Flow dots: each path[data-flow] spawns a dot every data-every ms; the ratio of intervals is the real traffic split.
+  // Runs only while the figure is on screen and, inside a stepper, only on the full picture.
+  for (const svg of document.querySelectorAll('svg:has([data-flow])')) {
+    const layer = svg.querySelector('.ve-dots'), steps = svg.closest('.ve-steps');
+    const routes = [...svg.querySelectorAll('[data-flow]')].map((p) => ({ p, len: p.getTotalLength(), every: +p.dataset.every, next: 0 }));
+    let dots = [], visible = false, running = false;
+    const live = () => visible && (!steps || steps.classList.contains('is-full'));
+    const tick = (t) => {
+      if (!live()) { running = false; for (const d of dots) d.c.remove(); dots = []; return; }
+      for (const r of routes) if (t >= r.next) {
+        r.next = t + r.every;
+        const c = document.createElementNS(svg.namespaceURI, 'circle');
+        c.setAttribute('r', 4); c.setAttribute('class', r.p.dataset.flow); layer.append(c);
+        dots.push({ c, r, t0: t });
+      }
+      dots = dots.filter((d) => {
+        const s = (t - d.t0) * .3; // 300 units per second
+        if (s > d.r.len) { d.c.remove(); return false; }
+        const pt = d.r.p.getPointAtLength(s);
+        d.c.setAttribute('cx', pt.x); d.c.setAttribute('cy', pt.y);
+        return true;
+      });
+      requestAnimationFrame(tick);
+    };
+    const start = () => { if (!running && live()) { running = true; requestAnimationFrame(tick); } };
+    steps?.addEventListener('ve:step', start);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(svg);
+  }
+
+  // Entrance: each block rises in once; numbers count up and bars grow as it arrives.
+  // Without JS, in print, or under reduced motion, everything shows its final state.
+  document.documentElement.classList.add('js-motion');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target); e.target.classList.add('in');
+      for (const el of e.target.querySelectorAll('[data-count]')) {
+        const end = +el.dataset.count, dp = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now();
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / 900);
+          el.textContent = (end * (1 - (1 - k) ** 3)).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+  }, { rootMargin: '0px 0px -10% 0px' });
+  for (const el of document.querySelectorAll('main > *')) io.observe(el);
+}
+
+// reader replies (kit/reply.js, inlined before this); a page opened raw has none
+window.veReply?.page();
+
+// Last statement: kit/look.mjs reads this to tell that the whole script ran.
+document.documentElement.dataset.veKit = "ready";
+}
+</script>
+</body>
+</html>

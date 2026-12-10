@@ -12,6 +12,9 @@ TypeScript with zero runtime dependencies.** Every lecture of the free Zain & Ke
 
 > The model only **proposes**. Your harness **decides and executes**. That one idea is the whole course.
 
+New to the word? Read [docs/what-is-a-harness.md](docs/what-is-a-harness.md): what a harness is, why a model
+cannot do the job alone, and the eight parts of the course, each with the code it adds.
+
 ```
 you ──▶ harness ──▶ model        "I want to read notes.txt"
            │  ◀──── tool call
@@ -29,6 +32,8 @@ cd AI-Agent-Harness
 npm ci                    # exact versions from package-lock.json (dev tools only)
 npm run setup             # creates .env and the workspace/ folder
 npm run check             # typecheck + all tests
+npm run course             # the eight parts; npm run course -- 3 starts part 3
+npm run server             # the course page at http://127.0.0.1:4321
 npm run demo:workspace    # watch the agent try to escape the workspace (and fail)
 ```
 
@@ -45,6 +50,8 @@ Needs **Node.js 24+** (it runs `.ts` files directly, no build step). `nvm use` p
 | 5 | coming soon | keep the context under control | | |
 
 Want the code exactly as it was at the end of a lecture? `git switch --detach lecture-2`.
+
+Teaching it? `npm run course` lists the eight parts, `npm run course -- 3` starts one, `npm run course -- 3 --run` runs its demo, and `.agents/diagrams/ai-agent-harness.html` explains the whole harness as one page.
 
 ## Project structure
 

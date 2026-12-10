@@ -12,6 +12,9 @@ dist/
 # The agent's playground (created by npm run setup)
 workspace/
 
+# A third-party skill installed for the page in .agents/diagrams, not this repo's code
+.agents/skills/
+
 # Logs and OS files
 *.log
 .DS_Store

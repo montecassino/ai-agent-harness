@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en" data-register="paper">
+<head>
+<title>The model asks, the harness decides</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+  .life { stroke: var(--border-bright); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .case .ve-mini .is-off { opacity: 0.35; }
+  .ve-toc > div { overflow-x: auto; scrollbar-width: none; padding-right: 3rem; -webkit-mask-image: none; mask-image: none; }
+  .ve-toc > div a { flex: 0 0 auto; }
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--s-6); margin: var(--s-6) 0 var(--s-7); }
+  .part { border-top: 1.5px solid var(--border-bright); padding-top: var(--s-3); }
+  .part-no { margin: 0; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .part h3 { margin: var(--s-2) 0; }
+  .part p { margin: 0 0 var(--s-2); color: var(--text-secondary); }
+  .part .file { margin: 0; color: var(--text-dim); display: grid; gap: 2px; justify-items: start; }
+  .part .file code { font-size: inherit; }
+  .pieces { display: grid; gap: var(--s-5); margin: var(--s-5) 0 0; }
+  .piece { border-top: 1px solid var(--border); padding-top: var(--s-3); }
+  .piece h3 { margin: 0 0 var(--s-2); }
+  .piece p { margin: 0 0 var(--s-2); color: var(--text-secondary); }
+  .piece pre { margin: var(--s-2) 0 0; }
+  details summary { cursor: pointer; color: var(--text-dim); }
+  details pre { margin: var(--s-2) 0 0; }
+  .rule { margin: var(--s-6) 0; padding: var(--s-4) var(--s-5); background: var(--surface); border-radius: var(--r-2); }
+  .rule p { margin: var(--s-2) 0 0; }
+  .rule p.ve-label { margin: 0; }
+  .need { margin: var(--s-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+  .need li { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Sections">
+  <div>
+    <a href="#idea">Idea</a>
+    <a href="#loop">Loop</a>
+    <a href="#pieces">Pieces</a>
+    <a href="#fence">Fence</a>
+    <a href="#limits">Limits</a>
+    <a href="#course">Course</a>
+  </div>
+  <span class="pos"></span>
+</nav>
+<main>
+  <header>
+    <p class="eyebrow">How it works · and a course to teach it</p>
+    <h1>The model asks. The harness decides.</h1>
+    <p class="lead">Every AI agent is one small loop: the <span class="ve-ref" data-ref="model" tabindex="0">model</span> writes a request, and plain code — the <span class="ve-ref" data-ref="harness" tabindex="0">harness</span> — decides whether it may run.</p>
+    <p class="meta">AI-Agent-Harness · TypeScript, no runtime dependencies · <code>src/core</code> · 4 lectures, 4 test files</p>
+  </header>
+
+  <section id="idea">
+    <div class="sec-head"><p class="ve-label caps">The idea</p><h2>Nothing runs until your code says so</h2></div>
+    <p>A model writes text, and that text can contain a tool call: "read <code>notes.txt</code>". The call is only a request. The harness reads the name, checks the arguments, and then, and only then, runs real code. A model cannot open a file. A model cannot delete one. Only your tools do that, and your tools sit behind your checks.</p>
+    <p>So the word, in one line: <b>a harness is all the code around a model that turns a sentence into an action, and then takes the blame for it.</b> The model is a text function — messages in, <code>{ content, toolCalls }</code> out. It has no hands, no clock, no step counter and no brake. The harness has all four, and it owns them: it talks to the model, offers the menu, checks every request, runs what passes inside a fence, and stops the run when a limit is reached.</p>
+    <figure id="cast">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 900 400" role="img" aria-label="A person sends a prompt into the harness. The harness sends the chat and the tool menu to the model. The model sends back a tool call, which enters the harness and passes three checks: the registry, the validator, and the tool itself. The tool runs inside the workspace.">
+          <path class="ve-e" d="M154 233 H266"/>
+          <text class="ve-el r" x="162" y="224">prompt</text>
+          <path class="ve-e" d="M410 150 V88"/>
+          <text class="ve-el l" x="402" y="118">chat + menu</text>
+          <path class="ve-e is-hot" d="M470 88 V150"/>
+          <text class="ve-el r" x="478" y="118">tool call</text>
+          <path class="ve-e" d="M592 306 H696"/>
+          <text class="ve-el r" x="614" y="298">runs it</text>
+
+          <rect class="ve-bnd" x="270" y="150" width="340" height="230" data-ref="harness"/>
+          <text class="ve-bnd-t" x="280" y="366">the harness · your code</text>
+
+          <g class="ve-n">
+            <rect class="sh" x="288" y="172" width="304" height="44"/>
+            <text x="440" y="199">① the registry: is it a real tool?</text>
+          </g>
+          <g class="ve-n">
+            <rect class="sh" x="288" y="228" width="304" height="44"/>
+            <text x="440" y="255">② the validator: good arguments?</text>
+          </g>
+          <g class="ve-n">
+            <rect class="sh" x="288" y="284" width="304" height="44"/>
+            <text x="440" y="311">③ the tool: runs the work</text>
+          </g>
+
+          <g class="ve-n" data-ref="you">
+            <rect class="sh" x="24" y="200" width="130" height="66"/>
+            <text x="89" y="228">You</text>
+            <text class="sub" x="89" y="246">a person</text>
+          </g>
+          <g class="ve-n is-key" data-ref="model">
+            <rect class="sh" x="340" y="16" width="200" height="64"/>
+            <text x="440" y="44">Model</text>
+            <text class="sub" x="440" y="62">it only proposes</text>
+          </g>
+          <g class="ve-n" data-ref="workspace">
+            <rect class="sh" x="700" y="284" width="170" height="60"/>
+            <text x="785" y="310">Workspace</text>
+            <text class="sub" x="785" y="328">one folder</text>
+          </g>
+
+          <text class="ve-tag" x="700" y="374">no file access</text>
+        </svg>
+      </div>
+      <figcaption><span class="fig-n"></span> The model writes the request; three checks in your code stand between that request and your files.</figcaption>
+    </figure>
+    <div class="ve-table">
+      <table>
+        <thead>
+          <tr><th>In one run</th><th>The model</th><th>The harness</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Writes a tool call</td><td><span class="chip ok">yes</span></td><td><span class="chip risk">no</span></td></tr>
+          <tr><td>Opens a file or runs a program</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Knows the clock, the steps, the budget</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Decides whether a request may run</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Stops the run</td><td><span class="chip risk">no</span></td><td><span class="chip ok">yes</span></td></tr>
+          <tr><td>Remembers only what you send again</td><td><span class="chip ok">yes</span></td><td><span class="chip risk">no</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For a child: the model is a person in a glass box who can only pass notes out. The harness is your hands, your eyes, the seatbelt and the brakes. The notes can say "open the cupboard", but the hands are yours: you choose the cupboard, you check the note, and you stop when the work is enough.</p>
+  </section>
+
+  <section id="loop">
+    <div class="sec-head"><p class="ve-label caps">The loop</p><h2>One loop runs every agent</h2></div>
+    <p>The harness sends the chat and the tool menu up. The <span class="ve-ref" data-ref="model" tabindex="0">model</span> sends back a request. The <span class="ve-ref" data-ref="registry" tabindex="0">registry</span> finds the tool, the <span class="ve-ref" data-ref="validator" tabindex="0">validator</span> checks the arguments, and the tool runs. The result goes back up. The loop stops when a reply carries no tool call.</p>
+    <figure class="ve-steps">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 840 460" role="img" aria-label="A sequence between the harness and the model. The harness sends the chat and the tool menu. The model answers with a tool call. The harness checks the name in the registry, checks the arguments in the validator, and runs the tool. The result goes back to the model. A reply with no tool call ends the run.">
+          <line class="life" x1="250" y1="72" x2="250" y2="440"/>
+          <line class="life" x1="580" y1="72" x2="580" y2="440"/>
+
+          <path class="ve-e" data-s="1" d="M250 104 H574"/>
+          <text class="ve-tag" x="300" y="96" data-s="1">send chat + tool menu</text>
+
+          <path class="ve-e is-hot" data-s="2" d="M580 152 H256"/>
+          <text class="ve-tag" x="300" y="144" data-s="2">tool call</text>
+
+          <g class="ve-at" data-s="3">
+            <g class="ve-n" data-ref="registry">
+              <rect class="sh" x="250" y="176" width="220" height="44"/>
+              <text x="360" y="193">① registry</text>
+              <text class="sub" x="360" y="209">is the name real?</text>
+            </g>
+          </g>
+          <g class="ve-at" data-s="4">
+            <g class="ve-n" data-ref="validator">
+              <rect class="sh" x="250" y="228" width="220" height="44"/>
+              <text x="360" y="245">② validator</text>
+              <text class="sub" x="360" y="261">are the args right?</text>
+            </g>
+          </g>
+          <g class="ve-at" data-s="5">
+            <g class="ve-n" data-ref="tool">
+              <rect class="sh" x="250" y="280" width="220" height="44"/>
+              <text x="360" y="297">③ the tool</text>
+              <text class="sub" x="360" y="313">runs in the fence</text>
+            </g>
+          </g>
+
+          <path class="ve-e" data-s="5" d="M250 348 H574"/>
+          <text class="ve-tag" x="300" y="340" data-s="5">the result</text>
+
+          <path class="ve-e" data-s="6" d="M580 396 H256"/>
+          <text class="ve-tag" x="300" y="388" data-s="6">answer, no tool call</text>
+          <text class="ve-tag key" x="600" y="404" data-s="6">the run ends: completed</text>
+
+          <g class="ve-n" data-s="0">
+            <rect class="sh" x="150" y="16" width="200" height="56"/>
+            <text x="250" y="40">Harness</text>
+            <text class="sub" x="250" y="58">your code decides</text>
+          </g>
+          <g class="ve-n is-key" data-s="0" data-ref="model">
+            <rect class="sh" x="470" y="16" width="220" height="56"/>
+            <text x="580" y="40">Model</text>
+            <text class="sub" x="580" y="58">it only proposes</text>
+          </g>
+        </svg>
+      </div>
+      <div class="ve-player">
+        <ol class="ve-cap">
+          <li data-n="1/6">The harness sends the chat and the menu of tools. <code>src/core/agent.ts:69</code></li>
+          <li data-n="2/6">The model answers with a tool call: a request, and nothing more. <code>src/core/types.ts:5</code></li>
+          <li data-n="3/6">The registry looks the name up. An unknown name stops here. <code>src/core/registry.ts:30</code></li>
+          <li data-n="4/6">The validator checks the arguments against the tool's schema. <code>src/core/validate.ts:15</code></li>
+          <li data-n="5/6">The tool runs inside the workspace, and its result goes back up. <code>src/tools/workspace.ts:114</code></li>
+          <li data-n="6/6">A reply with no tool call ends the loop: <code>completed</code>. <code>src/core/agent.ts:82</code></li>
+        </ol>
+        <button data-go="-1">Previous</button>
+        <button data-play>Play</button>
+        <button data-go="1">Next</button>
+      </div>
+      <figcaption><span class="fig-n"></span> Six steps: the model proposes, the harness checks twice, and a reply with no tool call ends the run.</figcaption>
+    </figure>
+    <details>
+      <summary>The loop itself, without the comments: <code>src/core/agent.ts:64</code></summary>
+      <pre><code>for (let step = 0; step &lt; maxSteps; step++) {
+  const response = await model.generate({ messages: [...messages], tools: definitions, signal });
+  const calls = response.toolCalls ?? [];
+  messages.push({ role: 'assistant', content: response.content,
+    ...(calls.length ? { toolCalls: calls } : {}) });
+  if (!calls.length) return { ...stop('completed', step + 1), answer: response.content };
+  if (calls.length > maxToolCalls - toolCalls) return stop('tool_limit', step + 1);
+  for (const call of calls) {
+    toolCalls++;
+    const tool = registry.get(call.name);
+    if (!tool) { messages.push({ role: 'tool', callId: call.id,
+      content: 'Unknown tool: ' + call.name, isError: true }); continue; }
+    const problems = validate(call.arguments, tool.parameters);
+    if (problems.length) { messages.push({ role: 'tool', callId: call.id,
+      content: 'Invalid arguments: ' + problems.join('; '), isError: true }); continue; }
+    try {
+      const result = await tool.execute(call.arguments, signal);
+      messages.push({ role: 'tool', callId: call.id,
+        content: JSON.stringify(result) ?? 'null', isError: false });
+    } catch (error) {
+      messages.push({ role: 'tool', callId: call.id,
+        content: String(error), isError: true });
+    }
+  }
+}
+return stop('step_limit', maxSteps);</code></pre>
+    </details>
+    <p>Four decisions in those lines are worth the class's time. A copy of the messages goes out, so the model cannot edit your history. No tool call means done, so the exit is the model's own silence. The whole batch is weighed first, so a run never stops with half its work done. A failed tool goes back as data, so the model reads the error and can try another way.</p>
+    <p>Run it, and the whole loop fits on one screen:</p>
+    <pre><code>user       "Add 2 and 3"
+assistant  [{"id":"call-1","name":"add","arguments":{"a":"2","b":3}}]
+tool       "Invalid arguments: $.a: expected number"
+assistant  [{"id":"call-2","name":"add","arguments":{"a":2,"b":3}}]
+tool       "5"
+assistant  "The result is 5."
+completed in 3 steps</code></pre>
+    <p>A failed check is a message, not a crash. The model reads it on its next turn and tries again. One bad argument does not end the run:</p>
+    <pre><code>tool → model   Unknown tool: read_files
+tool → model   Invalid arguments: $: required</code></pre>
+    <p>Names are checked once, at startup, so a bad menu fails before the first prompt. Arguments are checked on every call, because the model writes them every time.</p>
+  </section>
+
+  <section id="pieces">
+    <div class="sec-head"><p class="ve-label caps">The pieces</p><h2>Seven files hold every decision</h2></div>
+    <p>Five jobs, seven files, about 500 lines. Each file answers one question, and each answer is a check you can read. One rule keeps it small: <code>models/</code> and <code>tools/</code> import from <code>core/</code>, and <code>core/</code> imports nothing from them.</p>
+    <div class="pieces">
+      <article class="piece">
+        <h3><code>src/core/types.ts</code> · a request is not an action</h3>
+        <p>The contract every layer agrees on. The menu the model sees is a tool with <code>execute</code> removed, so the model is never sent the code it might call.</p>
+        <pre><code>export type ToolCall = { id: string; name: string; arguments: unknown };
+export interface ToolDefinition {
+  name: string; description: string; parameters: Record&lt;string, unknown&gt;;
+}
+export interface Tool extends ToolDefinition {
+  execute(argumentsValue: unknown, signal: AbortSignal): Promise&lt;unknown&gt;;
+}</code></pre>
+        <p>It refuses a tool call that carries code. A call carries data, and <code>unknown</code> data at that, until someone checks it.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/agent.ts</code> · one signal carries every stop</h3>
+        <p>The loop, and the three ways it ends. A stop button and the deadline take the same road into the model call and into every running tool.</p>
+        <pre><code>const controller = new AbortController();
+let timedOut = false;
+const timer = timeoutMs === undefined ? undefined : setTimeout(() =&gt; {
+  timedOut = true;
+  controller.abort(new Error('Agent deadline exceeded'));
+}, timeoutMs);
+const signal = controller.signal;</code></pre>
+        <p>It refuses a second kind of stop. There is one signal, so a tool cannot be cancelled one way while the model is cancelled another.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/registry.ts</code> · names fail at startup</h3>
+        <p>One place knows every tool. A bad name or a duplicate fails before the first prompt, not in the middle of a run.</p>
+        <pre><code>const NAME = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
+
+constructor(tools: readonly Tool[]) {
+  for (const tool of tools) {
+    if (!NAME.test(tool.name)) throw new Error(`Invalid tool name: ${tool.name}`);
+    if (this.tools.has(tool.name)) throw new Error(`Duplicate tool name: ${tool.name}`);
+    this.tools.set(tool.name, tool);
+  }
+}
+
+definitions(): ToolDefinition[] {
+  return [...this.tools.values()].map(
+    ({ name, description, parameters }) =&gt; ({ name, description, parameters }));
+}</code></pre>
+        <p>It refuses an invented name: the model gets <code>Unknown tool: read_files</code>, as a message it can read.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/core/validate.ts</code> · arguments are untrusted</h3>
+        <p>A deliberately small part of JSON Schema: type, properties, required, <code>additionalProperties: false</code>, items and enum. Every error carries a path, so the model knows what to fix.</p>
+        <pre><code>export function validate(value: unknown, schema: Schema, path = '$'): string[] {
+  const type = schema.type;
+  if (typeof type !== 'string') return [`${path}: schema must declare a type`];
+  if (!matchesType(value, type)) return [`${path}: expected ${type}`];
+  ...
+  for (const key of (schema.required ?? []) as string[]) {
+    if (!Object.hasOwn(obj, key)) errors.push(`${path}.${key}: required`);
+  }
+  ... else if (schema.additionalProperties === false) {
+    errors.push(`${path}.${key}: unexpected property`);
+  }</code></pre>
+        <p>It refuses a number written as text: <code>$.a: expected number</code>. The tool never runs, and the model repairs the call on its next turn.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/tools/workspace.ts</code> · the fence, checked twice</h3>
+        <p>Check 1 is on paper, with strings. Check 2 is on disk: every part of the path is <code>lstat</code>ed, so a shortcut anywhere refuses the call, and the open itself uses <code>O_NOFOLLOW</code>.</p>
+        <pre><code>private lexical(path: string): string {
+  if (!path || isAbsolute(path)) throw new Error('Expected a relative workspace path');
+  const full = resolve(this.root, path);
+  const rel = relative(this.root, full);
+  if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    throw new Error('Path is outside the workspace or is its root');
+  }
+  return full;
+}</code></pre>
+        <p>It refuses <code>../.env</code> and <code>link.txt</code>: two requests, two reasons, and neither reaches a file.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/tools/command.ts</code> · a menu, not a shell</h3>
+        <p>The names live in the schema as an <code>enum</code>, so the validator refuses any other name before a process exists. <code>shell: false</code> means no pipes, no <code>;</code>, no <code>&amp;&amp;</code>.</p>
+        <pre><code>parameters: {
+  type: 'object', additionalProperties: false, required: ['command'],
+  properties: { command: { type: 'string', enum: names } }
+},
+const child = spawn(preset.executable, [...preset.args], {
+  cwd, shell: false, signal, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
+});
+const timer = setTimeout(() =&gt; child.kill(), preset.timeoutMs ?? 10_000);</code></pre>
+        <p>It refuses <code>rm -rf /</code>: <code>Invalid arguments: $.command: not an allowed value</code>. A menu is shorter than an allow list, and safer.</p>
+      </article>
+      <article class="piece">
+        <h3><code>src/config.ts</code> · the limits come from settings</h3>
+        <p>Ten turns, thirty calls, ten per turn, fifteen seconds. Each value is read from <code>.env</code> and refused if it is not a positive integer, so a bad setting fails at startup.</p>
+        <pre><code>maxSteps: positiveInt('AGENT_MAX_STEPS', 10),
+maxToolCalls: positiveInt('AGENT_MAX_TOOL_CALLS', 30),
+maxToolCallsPerTurn: positiveInt('AGENT_MAX_TOOL_CALLS_PER_TURN', 10),
+timeoutMs: positiveInt('AGENT_TIMEOUT_MS', 15_000),</code></pre>
+        <p>It refuses <code>AGENT_MAX_STEPS=2.5</code>: <code>AGENT_MAX_STEPS must be a positive integer, got "2.5"</code>, before anything runs.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="fence">
+    <div class="sec-head"><p class="ve-label caps">The fence</p><h2>The fence lives in code, not in a prompt</h2></div>
+    <p>A model can ask for anything, so the workspace answers for every path: is it relative, is it inside the folder, and is any part of it a shortcut? A sentence in a prompt can be argued with. A check in code cannot.</p>
+    <figure id="escape">
+      <div class="cases">
+        <div class="case" data-st="risk">
+          <span class="chip risk">refused</span>
+          <h3>Ask for a file outside</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for ../.env stops at the edge of the workspace.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">../.env</text>
+            </g>
+            <g class="ve-n is-off">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H92"/>
+            <text class="ve-x" x="104" y="80">✕</text>
+          </svg>
+        </div>
+        <div class="case" data-st="risk">
+          <span class="chip risk">refused</span>
+          <h3>Ask through a shortcut</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for a link.txt that points elsewhere stops at the edge of the workspace.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">link.txt</text>
+            </g>
+            <g class="ve-n is-off">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H92"/>
+            <text class="ve-x" x="104" y="80">✕</text>
+          </svg>
+        </div>
+        <div class="case" data-st="ok">
+          <span class="chip ok">allowed</span>
+          <h3>Ask for a file inside</h3>
+          <svg class="ve-mini" viewBox="0 0 240 128" role="img" aria-label="A request for notes.txt crosses the edge of the workspace and reaches the file.">
+            <rect class="ve-bnd" x="92" y="36" width="132" height="76"/>
+            <text class="ve-bnd-t" x="96" y="28">the workspace</text>
+            <g class="ve-n">
+              <rect class="sh" x="6" y="57" width="74" height="34"/>
+              <text x="43" y="79">notes.txt</text>
+            </g>
+            <g class="ve-n">
+              <rect class="sh" x="142" y="57" width="70" height="34"/>
+              <text x="177" y="79">file</text>
+            </g>
+            <path class="ve-e" d="M80 74 H138"/>
+          </svg>
+        </div>
+      </div>
+      <figcaption><span class="fig-n"></span> Two of three requests never reach a file: the path itself is the first thing your code checks.</figcaption>
+    </figure>
+    <pre><code>const stat = await lstat(current);   // lstat: does NOT follow a link
+if (stat.isSymbolicLink()) throw new Error('Symbolic links are not permitted');
+if (!last &amp;&amp; !stat.isDirectory()) throw new Error('Parent is not a directory');</code></pre>
+    <p>The check runs twice: on paper with strings, then on disk with <code>lstat</code>, which sees a shortcut without following it. The file open uses <code>O_NOFOLLOW</code>, so the last step cannot turn into a shortcut either. One megabyte caps a read and a write, so one call cannot flood the chat or the disk.</p>
+    <p>Commands follow the same idea. The model picks a name from a menu you wrote; it never writes a shell line. <code>rm -rf /</code> is not on the menu, so the validator refuses it before anything runs.</p>
+  </section>
+
+  <section id="limits">
+    <div class="sec-head"><p class="ve-label caps">The limits</p><h2>Three ceilings end a run</h2></div>
+    <p>The harness owns the budget, not the model: ten model turns, thirty tool calls, and one deadline of fifteen seconds. A friendly model and a strange one get the same ceilings, and the same stop button.</p>
+    <figure id="budget">
+      <div class="frame">
+        <svg class="ve-svg" viewBox="0 0 760 200" role="img" aria-label="The model asks for five tool calls at once, but the budget is three. The last two calls are refused, and nothing runs.">
+          <text class="ve-tag" x="60" y="60">the model asks for five at once</text>
+          <rect class="ve-slot is-on" x="60" y="80" width="40" height="40"/>
+          <rect class="ve-slot is-on" x="112" y="80" width="40" height="40"/>
+          <rect class="ve-slot is-on" x="164" y="80" width="40" height="40"/>
+          <rect class="ve-slot" x="216" y="80" width="40" height="40"/>
+          <rect class="ve-slot" x="268" y="80" width="40" height="40"/>
+          <text class="ve-x" x="230" y="106">✕</text>
+          <text class="ve-x" x="282" y="106">✕</text>
+          <g class="ve-dim">
+            <path class="ext" d="M60 128V150M204 128V150"/>
+            <path class="ln" d="M60 144H204M56 148l8-8M200 148l8-8"/>
+            <text x="132" y="138">3 calls</text>
+          </g>
+          <text class="ve-tag risk" x="420" y="90">tool_limit</text>
+          <text class="ve-tag" x="420" y="118">nothing runs</text>
+          <text class="ve-tag" x="420" y="146">the batch is refused whole</text>
+        </svg>
+      </div>
+      <figcaption><span class="fig-n"></span> The whole batch is weighed before any of it runs, so a run never stops halfway through its work.</figcaption>
+    </figure>
+    <div class="ve-table">
+      <table>
+        <thead>
+          <tr><th>How the run ended</th><th>Why</th><th>What the model gets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="chip ok">completed</span></td><td>It answered with no tool call</td><td>Its own answer, as text</td></tr>
+          <tr><td><span class="chip warn">step_limit</span></td><td>Ten model turns were used</td><td>Its last turn, then the loop stops</td></tr>
+          <tr><td><span class="chip warn">tool_limit</span></td><td>The next batch did not fit</td><td>Nothing; the batch never starts</td></tr>
+          <tr><td><span class="chip warn">timeout</span></td><td>The fifteen seconds passed</td><td>The signal cancels its call</td></tr>
+          <tr><td><span class="chip warn">aborted</span></td><td>A person pressed stop</td><td>The signal cancels its call</td></tr>
+          <tr><td><span class="chip risk">model_error</span></td><td>The model call itself failed</td><td>The error string, in the result</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>One signal carries every stop, so a tool that hangs stops the same way as a deadline. Every run reports how it ended, how many steps it used, and how many calls it spent, even when it never finished the task.</p>
+    <pre><code>greedy: tool_limit, tools run: 0
+slow:   timeout after 2002 ms</code></pre>
+  </section>
+
+  <section id="course">
+    <div class="sec-head"><p class="ve-label caps">The course</p><h2>Eight lessons build the whole thing</h2></div>
+    <p>Each lesson adds one small piece, one test, and one idea a child can say out loud. A lesson fits in about an hour, and every lesson ends with the same ritual: copy the file, break it, read the error, then run <code>npm run check</code>. Open a part for its code, the thing to see, and the exercise.</p>
+    <figure id="size">
+      <ve-bars unit="ln" max="134" label="Lines of code per harness file: types 58, agent 134, registry 33, validate 60, workspace 134, command 71, fake model 19.">
+        <ve-bar value="58">types</ve-bar>
+        <ve-bar value="134" hot>agent</ve-bar>
+        <ve-bar value="33">registry</ve-bar>
+        <ve-bar value="60">validate</ve-bar>
+        <ve-bar value="134">workspace</ve-bar>
+        <ve-bar value="71">command</ve-bar>
+        <ve-bar value="19">fake</ve-bar>
+      </ve-bars>
+      <figcaption><span class="fig-n"></span> Seven files hold the whole harness: the loop is the longest, and no file is longer than 134 lines.</figcaption>
+    </figure>
+    <div class="parts">
+      <article class="part">
+        <p class="ve-label part-no">Part 1</p>
+        <h3>The parrot and the loop</h3>
+        <p>Build a fake model that answers from a list, like a fortune teller. Then build the loop that sends a message and stops when the answer has no tool call.</p>
+        <p class="file"><code>src/core/types.ts</code><code>src/core/agent.ts</code><code>src/models/fake.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>const model = scriptedModel([
+  { content: '', toolCalls: [{ id: 'call-1', name: 'add', arguments: { a: '2', b: 3 } }] },
+  { content: '', toolCalls: [{ id: 'call-2', name: 'add', arguments: { a: 2, b: 3 } }] },
+  { content: 'The result is 5.' }
+]);
+const result = await runAgent({ model, tools: [add], prompt: 'Add 2 and 3' });</code></pre>
+          <p>The thing to see: the run ends because the third reply has no tool call, not because anything says "exit". The exercise: delete that third reply, and the run ends with <code>Scripted model exhausted</code> instead of "The result is 5". Guard: <code>tests/agent.test.ts</code>, five tests.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 2</p>
+        <h3>The tool menu</h3>
+        <p>Give the agent two tools, then ask for one that does not exist and for an argument of the wrong type. Watch the harness refuse both, and watch the model try again.</p>
+        <p class="file"><code>src/core/registry.ts</code><code>src/core/validate.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if (!NAME.test(tool.name)) throw new Error(`Invalid tool name: ${tool.name}`);
+if (this.tools.has(tool.name)) throw new Error(`Duplicate tool name: ${tool.name}`);
+if (!matchesType(value, type)) return [`${path}: expected ${type}`];</code></pre>
+          <p>The thing to see: the error names the key, <code>$.a: expected number</code>, so the model can repair the call without a hint from you. The exercise: change the <code>add</code> schema from <code>type: 'number'</code> to <code>type: 'string'</code>, and watch the demo flip: the first call passes and the second is refused. Guard: <code>tests/registry.test.ts</code>, plus the validator's path in every message.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 3</p>
+        <h3>The fenced playground</h3>
+        <p>Try to read <code>../.env</code>. Then build a shortcut to a folder outside and try that. Two refusals teach more than one rule.</p>
+        <p class="file"><code>src/tools/workspace.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if (!rel || rel === '..' || rel.startsWith(`..${sep}`)) {
+  throw new Error('Path is outside the workspace or is its root');
+}
+if ((await lstat(current)).isSymbolicLink()) {
+  throw new Error('Symbolic links are not permitted');
+}</code></pre>
+          <p>The thing to see: <code>../.env</code> is refused by a string check, and a shortcut is refused by a check on disk, because a string check alone is a promise. The exercise: <code>ln -s /etc/passwd workspace/link.txt</code>, then ask the agent to read <code>link.txt</code>. Guard: <code>tests/workspace.test.ts</code>, seven tests, including <code>refuses symbolic links</code> and <code>an escape attempt is a recoverable tool error</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 4</p>
+        <h3>A menu, not a shell</h3>
+        <p>Write three safe commands. Then ask for <code>rm -rf /</code> and see the validator say no. A menu is shorter than an allow list, and safer.</p>
+        <p class="file"><code>src/tools/command.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>commandTool(workspace.root, {
+  node_version: { executable: process.execPath, args: ['--version'] }
+});
+// the model asks for "rm -rf /":
+// Invalid arguments: $.command: not an allowed value</code></pre>
+          <p>The thing to see: the refusal happens before any process exists, so there is no shell to escape. The exercise: add a preset <code>lines: { executable: 'wc', args: ['-l', 'notes.txt'] }</code> and ask for it; then try <code>rm -rf /</code> again. Guard: <code>commands come from a menu only</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 5</p>
+        <h3>Three stop buttons</h3>
+        <p>Make a greedy model ask for five calls with a budget of three. Make a tool that never finishes, and watch the deadline end the run.</p>
+        <p class="file"><code>src/core/agent.ts:87</code><code>src/demo-limits.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>if ((maxToolCallsPerTurn !== undefined &amp;&amp; calls.length &gt; maxToolCallsPerTurn)
+    || calls.length &gt; maxToolCalls - toolCalls) {
+  return stop('tool_limit', step + 1);
+}</code></pre>
+          <p>The thing to see: the batch of five is refused as a whole, so a run never ends with half its work done, and a hanging tool ends with <code>timeout</code> on the same signal as a stop button. The exercise: set <code>maxToolCalls: 1</code> in <code>src/demo.ts</code>, and the second call becomes <code>tool_limit</code>. Guard: <code>tests/limits.test.ts</code>, six tests, including <code>a hanging tool is stopped by the deadline</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 6</p>
+        <h3>A real brain</h3>
+        <p>Write one adapter: messages in, reply out. Keep the fake model for tests, so every lesson still runs with no key and no network.</p>
+        <p class="file"><code>src/models/your-provider.ts</code><code>src/config.ts</code></p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>export function providerModel(apiKey: string): Model {
+  return {
+    async generate({ messages, tools, signal }) {
+      signal.throwIfAborted();
+      const reply = await callYourProvider({ apiKey, messages, tools });
+      return { content: reply.content, toolCalls: reply.toolCalls };
+    }
+  };
+}</code></pre>
+          <p>The thing to see: nothing in <code>src/core/</code> changes, because the loop never learns which provider it is talking to. The exercise: run <code>npm run demo</code> once with your adapter and once with the fake one, and compare the two transcripts. Guard: the same five tests in <code>tests/agent.test.ts</code>, since a real model and a scripted one must both fit <code>Model</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 7</p>
+        <h3>A smaller chat</h3>
+        <p>Let the chat grow, then keep the last few turns and a short summary of the rest. The loop must still end the same way.</p>
+        <p class="file"><code>src/core/context.ts</code> (yours)</p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>export function trim(messages: Message[], keep = 6): Message[] {
+  if (messages.length &lt;= keep) return messages;
+  const summary = { role: 'user', content: 'Earlier turns are summarised: …' };
+  return [messages[0]!, summary, ...messages.slice(-keep)];
+}</code></pre>
+          <p>The thing to see: the loop cannot tell the difference, because a trimmed conversation is still a conversation, and the same reply must still end the run. The exercise: run a ten-step demo with and without <code>trim</code>, and compare <code>result.steps</code> with the number of messages. Guard: your own test, <code>trimmed messages still end the run with completed</code>.</p>
+        </details>
+      </article>
+      <article class="part">
+        <p class="ve-label part-no">Part 8</p>
+        <h3>Your own helper</h3>
+        <p>Pick a job: a homework helper, a story bot, a referee for a game. Add your tools, your fence, and a stop button, then show the class.</p>
+        <p class="file"><code>src/tools/</code> (yours)</p>
+        <details>
+          <summary>The code and the exercise</summary>
+          <pre><code>const flip: Tool = {
+  name: 'flip_coin', description: 'Flips a coin',
+  parameters: { type: 'object', additionalProperties: false },
+  async execute() { return Math.random() &lt; 0.5 ? 'heads' : 'tails'; }
+};</code></pre>
+          <p>The thing to see: a whole agent is a demo file, because everything else was already there. The exercise: a tool of your own, a workspace of your own, a stop button, then a test with <code>scriptedModel</code> in, and one expected ending out. Show the class the transcript, then show the test that would catch the failure they just saw.</p>
+        </details>
+      </article>
+    </div>
+    <div class="rule">
+      <p class="ve-label caps">The classroom rule</p>
+      <p>The model proposes, your code decides. Say it before every lesson, and point at the check that says no.</p>
+    </div>
+    <ul class="need">
+      <li>Node 24 or later, one terminal, and a folder to work in.</li>
+      <li>No API key before Part 6: the fake model answers every test.</li>
+      <li>One test per lesson, so a broken piece fails where it broke.</li>
+    </ul>
+    <ve-ask id="start" q="Which part will you teach first?">
+      <ve-opt value="1">Part 1, the loop</ve-opt>
+      <ve-opt value="2">Part 2, the menu and the checks</ve-opt>
+      <ve-opt value="3">Part 3, the fence</ve-opt>
+      <ve-opt value="all" default>The whole course, in order</ve-opt>
+    </ve-ask>
+  </section>
+
+  <section class="sources" aria-label="Sources">
+    <p class="ve-label caps">Sources</p>
+    <ul>
+      <li><code>src/core/agent.ts:64</code> the loop; <code>:82</code> the exit door</li>
+      <li><code>src/core/registry.ts:8</code> names checked at startup</li>
+      <li><code>src/core/validate.ts:7</code> arguments checked on every call</li>
+      <li><code>src/tools/workspace.ts:63</code> the path checks; <code>:78</code> the disk check</li>
+      <li><code>src/tools/command.ts:32</code> the command menu</li>
+      <li><code>src/config.ts:16</code> the limits from <code>.env</code></li>
+      <li><code>docs/what-is-a-harness.md</code> the written guide: what a harness is, and the eight parts</li>
+      <li><code>tests/</code> four test files, no key, no network</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

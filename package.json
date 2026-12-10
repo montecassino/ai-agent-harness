@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "course": "node scripts/course.ts",
+    "server": "node scripts/serve.ts",
     "setup": "node scripts/setup.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
